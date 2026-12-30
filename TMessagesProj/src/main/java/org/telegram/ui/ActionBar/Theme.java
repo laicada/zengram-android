@@ -130,6 +130,7 @@ import org.telegram.ui.Components.TypingDotsDrawable;
 import org.telegram.ui.LaunchActivity;
 import org.telegram.ui.RoundVideoProgressShadow;
 import org.telegram.ui.ThemeActivity;
+import org.telegram.zengram.ZThemes;
 import org.telegram.ui.ThemePreviewActivity;
 
 import java.io.File;
@@ -1268,6 +1269,8 @@ public class Theme {
                 return getString(R.string.ThemeDay);
             } else if ("Night".equals(name)) {
                 return getString(R.string.ThemeNight);
+            } else if (ZThemes.isZengram(name)) {
+                return ZThemes.title(name);
             }
             return info != null ? info.title : name;
         }
@@ -1384,7 +1387,7 @@ public class Theme {
             if (isDark != UNKNOWN) {
                 return isDark == DARK;
             }
-            if ("Dark Blue".equals(name) || "Night".equals(name)) {
+            if ("Dark Blue".equals(name) || "Night".equals(name) || ZThemes.isZengram(name)) {
                 isDark = DARK;
             } else if ("Blue".equals(name) || "Arctic Blue".equals(name) || "Day".equals(name)) {
                 isDark = LIGHT;
@@ -3799,6 +3802,12 @@ public class Theme {
         themes.add(themeInfo);
         themesDict.put("Night", themeInfo);
 
+        addZengramTheme(ZThemes.BLACK, "zengram_black.attheme", 0xff000000, 0xff232323, 0xff4b4b4b, 5);
+        addZengramTheme(ZThemes.ZEN, "zen.attheme", 0xff121313, 0xff2a2c2f, 0xff6b7da8, 6);
+        addZengramTheme(ZThemes.OBSIDIAN, "zen_obsidian.attheme", 0xff0b0c0c, 0xff222424, 0xff828898, 7);
+        addZengramTheme(ZThemes.DEPTH, "zen_depth.attheme", 0xff0d1420, 0xff203250, 0xff548fa8, 8);
+        currentNightTheme = themesDict.get(ZThemes.BLACK);
+
         String themesString = themeConfig.getString("themes2", null);
 
         int remoteVersion = themeConfig.getInt("remote_version", 0);
@@ -4038,7 +4047,7 @@ public class Theme {
                 oldEditorNew.commit();
             }
 
-            selectedAutoNightType = preferences.getInt("selectedAutoNightType", Build.VERSION.SDK_INT >= 29 ? AUTO_NIGHT_TYPE_SYSTEM : AUTO_NIGHT_TYPE_NONE);
+            selectedAutoNightType = preferences.getInt("selectedAutoNightType", AUTO_NIGHT_TYPE_NONE); // Zengram starts black whatever the system's look is
             autoNightScheduleByLocation = preferences.getBoolean("autoNightScheduleByLocation", false);
             autoNightBrighnessThreshold = preferences.getFloat("autoNightBrighnessThreshold", 0.25f);
             autoNightDayStartTime = preferences.getInt("autoNightDayStartTime", 22 * 60);
@@ -4064,10 +4073,9 @@ public class Theme {
             throw new RuntimeException(e);
         }
         if (applyingTheme == null) {
-            applyingTheme = defaultTheme;
-        } else {
-            currentDayTheme = applyingTheme;
+            applyingTheme = themesDict.get(ZThemes.BLACK);
         }
+        currentDayTheme = applyingTheme;
 
         if (preferences.contains("overrideThemeWallpaper") || preferences.contains("selectedBackground2")) {
             boolean override = preferences.getBoolean("overrideThemeWallpaper", false);
@@ -4105,6 +4113,18 @@ public class Theme {
         }
         applyTheme(applyingTheme, false, false, switchToTheme == 2);
         AndroidUtilities.runOnUIThread(Theme::checkAutoNightThemeConditions);
+    }
+
+    private static void addZengramTheme(String name, String asset, int background, int in, int out, int sortIndex) {
+        final ThemeInfo info = new ThemeInfo();
+        info.name = name;
+        info.assetName = asset;
+        info.previewBackgroundColor = background;
+        info.previewInColor = in;
+        info.previewOutColor = out;
+        info.sortIndex = sortIndex;
+        themes.add(info);
+        themesDict.put(name, info);
     }
 
     private static void sortAccents(ThemeInfo info) {

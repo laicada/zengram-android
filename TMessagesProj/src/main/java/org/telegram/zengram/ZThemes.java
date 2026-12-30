@@ -1,0 +1,52 @@
+package org.telegram.zengram;
+
+import android.app.Activity;
+import android.view.View;
+
+import org.telegram.messenger.ApplicationLoader;
+import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.ActionBar.EmojiThemes;
+import org.telegram.ui.ActionBar.Theme;
+
+/** Zengram's own themes: the black one, which a new install starts with, and ZEN. Colors: tools/zengram_themes.py. */
+public final class ZThemes {
+
+    public static final String BLACK = "Zengram Black";
+    public static final String ZEN = "ZEN";
+    public static final String OBSIDIAN = "ZEN Obsidian";
+    public static final String DEPTH = "ZEN Depth";
+
+    public static final String[] NAMES = {BLACK, ZEN, OBSIDIAN, DEPTH};
+
+    private ZThemes() {}
+
+    public static boolean isZengram(String name) {
+        return BLACK.equals(name) || ZEN.equals(name) || OBSIDIAN.equals(name) || DEPTH.equals(name);
+    }
+
+    public static String title(String name) {
+        switch (name) {
+            case BLACK: return ZText.get("Black", "Чёрная");
+            case OBSIDIAN: return ZText.get("ZEN: Obsidian", "ZEN: Обсидиан");
+            case DEPTH: return ZText.get("ZEN: Depth", "ZEN: Глубина");
+            default: return "ZEN";
+        }
+    }
+
+    public static boolean isCurrent(String name) {
+        final Theme.ThemeInfo current = Theme.getCurrentTheme();
+        return current != null && name.equals(current.name);
+    }
+
+    public static void select(BaseFragment fragment, String name, View from) {
+        final Theme.ThemeInfo info = Theme.getTheme(name);
+        if (info == null || isCurrent(name)) {
+            return;
+        }
+        ApplicationLoader.applicationContext.getSharedPreferences("themeconfig", Activity.MODE_PRIVATE)
+                .edit().putString("lastDarkTheme", info.getKey()).commit();
+        Theme.switchThemeWithReveal(info, false, -1, from);
+        EmojiThemes.saveCustomTheme(info, info.currentAccentId);
+        Theme.turnOffAutoNight(fragment);
+    }
+}

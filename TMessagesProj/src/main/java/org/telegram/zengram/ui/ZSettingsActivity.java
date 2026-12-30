@@ -10,11 +10,13 @@ import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
+import org.telegram.ui.ThemeActivity;
 import org.telegram.zengram.ZGhost;
 import org.telegram.zengram.ZHiddenChats;
 import org.telegram.zengram.ZHistory;
 import org.telegram.zengram.ZSettings;
 import org.telegram.zengram.ZText;
+import org.telegram.zengram.ZThemes;
 import org.telegram.zengram.bypass.WsProbe;
 import org.telegram.zengram.bypass.WsRoute;
 import org.telegram.zengram.bypass.ZBypass;
@@ -40,6 +42,8 @@ public class ZSettingsActivity extends UniversalFragment {
     private static final int BYPASS_DOMAINS = 31;
     private static final int BYPASS_CHECK = 32;
     private static final int RUNES = 40;
+    private static final int OTHER_THEMES = 50;
+    private static final int THEMES = 51;
 
     private boolean checking;
 
@@ -80,6 +84,13 @@ public class ZSettingsActivity extends UniversalFragment {
         items.add(UItem.asButton(HIDDEN_CHATS, ZText.get("Hidden chats", "Скрытые чаты"), hidden == 0 ? "" : String.valueOf(hidden)));
         items.add(UItem.asShadow(null));
 
+        items.add(UItem.asHeader(ZText.get("Theme", "Тема")));
+        for (int i = 0; i < ZThemes.NAMES.length; i++) {
+            items.add(UItem.asRadio(THEMES + i, ZThemes.title(ZThemes.NAMES[i])).setChecked(ZThemes.isCurrent(ZThemes.NAMES[i])));
+        }
+        items.add(UItem.asButton(OTHER_THEMES, ZText.get("Telegram's themes", "Темы Telegram")));
+        items.add(UItem.asShadow(null));
+
         items.add(UItem.asHeader(ZText.get("Bypass of blocks", "Обход блокировок")));
         items.add(UItem.asCheck(BYPASS, ZText.get("Look for a way around blocks", "Искать путь в обход")).setChecked(ZBypass.isEnabled()));
         items.add(UItem.asButton(BYPASS_DOMAINS, ZText.get("My domains", "Свои домены")));
@@ -118,7 +129,13 @@ public class ZSettingsActivity extends UniversalFragment {
             case BYPASS: ZBypass.setEnabled(!ZBypass.isEnabled()); break;
             case BYPASS_DOMAINS: askDomains(); return;
             case BYPASS_CHECK: checkBypass(); break;
-            default: return;
+            case OTHER_THEMES: presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC)); return;
+            default:
+                if (item.id >= THEMES && item.id < THEMES + ZThemes.NAMES.length) {
+                    ZThemes.select(this, ZThemes.NAMES[item.id - THEMES], view);
+                    break;
+                }
+                return;
         }
         listView.adapter.update(true);
     }
