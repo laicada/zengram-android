@@ -36,12 +36,17 @@ else:
 PY
 }
 
+services() {
+    adb shell dumpsys activity services $P | grep -E 'ServiceRecord|isForeground|startRequested|crashCount|createTime' | sed 's/^/SERVICE /' | cut -c1-200
+}
+
 adb install -g app.apk || exit 1
 adb shell settings put global hide_error_dialogs 1
 adb logcat -c
 adb shell am start -W -n $P/org.telegram.messenger.DefaultIcon
 sleep 20
 shot start
+services
 tap 'start messaging'
 sleep 8
 shot login
@@ -52,11 +57,13 @@ adb shell input keyevent BACK
 adb shell input keyevent HOME
 sleep 5
 echo "PID after going home: $(adb shell pidof $P)"
-adb shell dumpsys activity services $P | grep -E 'ServiceRecord|isForeground' | head
+services
 adb shell am start -W -n $P/org.telegram.messenger.DefaultIcon
 sleep 4
 shot again
 echo '--- crashes'
 adb logcat -d -b crash | tail -80
+echo '--- services in the system log'
+adb logcat -d -b system,events | grep -iE 'NotificationsService|foreground.?service|am_.*service.*zengram' | tail -30
 echo '--- log of the app'
 adb logcat -d --pid="$(adb shell pidof $P | tr -d '\r')" '*:W' | tail -60
