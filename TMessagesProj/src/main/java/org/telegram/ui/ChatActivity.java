@@ -1310,6 +1310,7 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_SEND_MONEY = 117;
     public final static int OPTION_STOP_LIVE_LOCATION = 118;
     public final static int OPTION_GIFT_ONCHAIN_OFFER_DECLINE = 119;
+    public final static int OPTION_ZENGRAM_EDITS = 1200;
 
     private final static int[] allowedNotificationsDuringChatListAnimations = new int[]{
             NotificationCenter.messagesRead,
@@ -1742,6 +1743,50 @@ public class ChatActivity extends BaseFragment implements
     private final static int chat_menu_topics_panel = 75;
 
     private final static int id_chat_compose_panel = 1000;
+
+    private final static int zengram_runes = 1201;
+    private final static int zengram_word = 1202;
+    private ActionBarMenuItem.Item zengramRunesItem;
+
+    private void updateZengramRunes() {
+        final boolean locked = org.telegram.zengram.ZRunes.isLocked(currentAccount, dialog_id);
+        if (zengramRunesItem != null) {
+            zengramRunesItem.setText(locked
+                    ? org.telegram.zengram.ZText.get("Write as usual", "Писать обычным текстом")
+                    : org.telegram.zengram.ZText.get("Write in runes", "Писать рунами"));
+        }
+        if (chatActivityEnterView != null) {
+            chatActivityEnterView.updateFieldHint(true);
+        }
+        if (locked && foundWebPage != null) {
+            foundWebPage = null;
+            if (chatActivityEnterView != null) {
+                chatActivityEnterView.setWebPage(null, false);
+            }
+            fallbackFieldPanel();
+        }
+    }
+
+    /** The secret word has changed: read the messages again. */
+    private void readZengramRunesAgain() {
+        updateZengramRunes();
+        for (int a = 0; a < messages.size(); a++) {
+            final MessageObject message = messages.get(a);
+            if (message == null || !org.telegram.zengram.ZRunes.isRunes(message.messageOwner)) {
+                continue;
+            }
+            if (message.caption != null) {
+                message.caption = null;
+                message.generateCaption();
+            } else if (message.type == MessageObject.TYPE_TEXT || message.type == MessageObject.TYPE_EMOJIS) {
+                message.applyNewText();
+            }
+            message.forceUpdate = true;
+        }
+        if (chatAdapter != null) {
+            chatAdapter.notifyDataSetChanged(false);
+        }
+    }
 
     RecyclerListView.OnItemLongClickListenerExtended onItemLongClickListener = new RecyclerListView.OnItemLongClickListenerExtended() {
         @Override
@@ -2966,6 +3011,7 @@ public class ChatActivity extends BaseFragment implements
             .add(NotificationCenter.didLoadSendAsPeers)
             .add(NotificationCenter.closeChatActivity)
             .add(NotificationCenter.messagesDeleted)
+            .add(NotificationCenter.zengramMessagesKept)
             .add(NotificationCenter.historyCleared)
             .add(NotificationCenter.messageReceivedByServer)
             .add(NotificationCenter.messageReceivedByAck)
@@ -3976,6 +4022,11 @@ public class ChatActivity extends BaseFragment implements
                             BulletinFactory.of(ChatActivity.this).createDownloadBulletin(isMusic ? BulletinFactory.FileType.AUDIOS : BulletinFactory.FileType.UNKNOWNS, count, themeDelegate).show();
                         }
                     });
+                } else if (id == zengram_runes) {
+                    org.telegram.zengram.ZRunes.setLocked(currentAccount, dialog_id, !org.telegram.zengram.ZRunes.isLocked(currentAccount, dialog_id));
+                    updateZengramRunes();
+                } else if (id == zengram_word) {
+                    org.telegram.zengram.ui.ZDialogs.askWord(ChatActivity.this, dialog_id, ChatActivity.this::readZengramRunesAgain);
                 } else if (id == chat_enc_timer) {
                     if (getParentActivity() == null) {
                         return;
@@ -4541,6 +4592,12 @@ public class ChatActivity extends BaseFragment implements
             }
             if (currentUser != null && currentUser.id != UserObject.VERIFY && currentUser.id != UserObject.REPLY_BOT) {
                 addContactItem = headerItem.lazilyAddSubItem(share_contact, R.drawable.msg_addcontact, LocaleController.getString(R.string.AddToContacts));
+            }
+            if (org.telegram.zengram.ZSettings.is(org.telegram.zengram.ZSettings.RUNES) && org.telegram.zengram.ZRunes.available(currentAccount, dialog_id)) {
+                zengramRunesItem = headerItem.lazilyAddSubItem(zengram_runes, R.drawable.msg_secret, org.telegram.zengram.ZRunes.isLocked(currentAccount, dialog_id)
+                        ? org.telegram.zengram.ZText.get("Write as usual", "Писать обычным текстом")
+                        : org.telegram.zengram.ZText.get("Write in runes", "Писать рунами"));
+                headerItem.lazilyAddSubItem(zengram_word, R.drawable.msg_permissions, org.telegram.zengram.ZText.get("Secret word", "Секретное слово"));
             }
             if (currentEncryptedChat != null) {
                 timeItem2 = headerItem.lazilyAddSubItem(chat_enc_timer, R.drawable.msg_autodelete, LocaleController.getString(R.string.SetTimer));
@@ -14991,6 +15048,9 @@ public class ChatActivity extends BaseFragment implements
     }
 
     public void searchLinks(final CharSequence charSequence, final boolean force) {
+        if (org.telegram.zengram.ZRunes.isLocked(currentAccount, dialog_id)) {
+            return; // the text would go to the server
+        }
         if (currentEncryptedChat != null && getMessagesController().secretWebpagePreview == 0 || editingMessageObject != null && (!editingMessageObject.isWebpage() || editingMessageObject.messageOwner.media.webpage instanceof TLGen_WebPage_webPagePending)) {
             return;
         }
@@ -24033,6 +24093,19 @@ public class ChatActivity extends BaseFragment implements
             if (updated && chatAdapter != null) {
                 chatAdapter.notifyDataSetChanged(false);
             }
+        } else if (id == NotificationCenter.zengramMessagesKept) {
+            final long place = (Long) args[0];
+            final ArrayList<Integer> kept = (ArrayList<Integer>) args[1];
+            if (place != (ChatObject.isChannel(currentChat) ? dialog_id : 0) && mergeDialogId == 0) {
+                return;
+            }
+            for (int messageId : kept) {
+                final MessageObject message = messagesDict[ChatObject.isChannel(currentChat) && place == 0 ? 1 : 0].get(messageId);
+                if (message != null && chatAdapter != null) {
+                    message.forceUpdate = true;
+                    chatAdapter.updateRowWithMessageObject(message, false, false);
+                }
+            }
         } else if (id == NotificationCenter.messagesDeleted) {
             boolean scheduled = (Boolean) args[2];
             if (scheduled != (chatMode == MODE_SCHEDULED)) {
@@ -33023,6 +33096,11 @@ public class ChatActivity extends BaseFragment implements
                 selectedObject = message;
                 selectedObjectGroup = groupedMessages;
                 fillMessageMenu(primaryMessage, icons, items, options);
+                if (org.telegram.zengram.ZHistory.isEdited(message)) {
+                    items.add(org.telegram.zengram.ZText.get("Edit history", "История правок"));
+                    options.add(OPTION_ZENGRAM_EDITS);
+                    icons.add(R.drawable.msg_log);
+                }
             }
 
             if (selectedObject != null && selectedObject.isHiddenSensitive() && !selectedObject.isMediaSpoilersRevealed) {
@@ -35453,6 +35531,10 @@ public class ChatActivity extends BaseFragment implements
                 DialogsActivity fragment = new DialogsActivity(args);
                 fragment.setDelegate(this);
                 presentFragment(fragment);
+                break;
+            }
+            case OPTION_ZENGRAM_EDITS: {
+                org.telegram.zengram.ui.ZDialogs.showEdits(this, selectedObject);
                 break;
             }
             case OPTION_COPY: {

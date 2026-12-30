@@ -11855,6 +11855,8 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
         } else if (isEditingBusinessLink()) {
             messageEditText.setHintText(getString(R.string.BusinessLinksEnter));
+        } else if (editingMessageObject == null && org.telegram.zengram.ZRunes.isLocked(currentAccount, dialog_id)) {
+            messageEditText.setHintText(org.telegram.zengram.ZText.get("Message in runes", "Сообщение рунами"), animated);
         } else if (replyingMessageObject != null && replyingMessageObject.messageOwner.reply_markup != null && !TextUtils.isEmpty(replyingMessageObject.messageOwner.reply_markup.placeholder)) {
             messageEditText.setHintText(replyingMessageObject.messageOwner.reply_markup.placeholder, animated);
         } else if (editingMessageObject != null) {

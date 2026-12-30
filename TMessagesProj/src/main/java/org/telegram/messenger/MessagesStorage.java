@@ -8925,6 +8925,30 @@ public class MessagesStorage extends BaseController {
         return ref.get();
     }
 
+    /** On the storage queue only. */
+    public TLRPC.Message zengramMessage(long dialogId, long msgId) {
+        return getMessageInternal(dialogId, msgId);
+    }
+
+    /** On the storage queue only. */
+    public ArrayList<Integer> zengramMessagesUpTo(long dialogId, int maxId) {
+        final ArrayList<Integer> ids = new ArrayList<>();
+        SQLiteCursor cursor = null;
+        try {
+            cursor = database.queryFinalized(String.format(Locale.US, "SELECT mid FROM messages_v2 WHERE uid = %d AND mid > 0 AND mid <= %d", dialogId, maxId));
+            while (cursor.next()) {
+                ids.add(cursor.intValue(0));
+            }
+        } catch (Exception e) {
+            checkSQLException(e);
+        } finally {
+            if (cursor != null) {
+                cursor.dispose();
+            }
+        }
+        return ids;
+    }
+
     private TLRPC.Message getMessageInternal(long dialogId, long msgId) {
         SQLiteCursor cursor = null;
         TLRPC.Message result = null;

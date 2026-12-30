@@ -3905,7 +3905,7 @@ public class MessageObject {
             if (type == TYPE_ARTICLE) {
                 generateLayout(null);
             } else {
-                applyNewText(messageOwner.message);
+                applyNewText(org.telegram.zengram.ZRunes.text(currentAccount, messageOwner));
                 generateCaption();
             }
             return replyUpdated || true;
@@ -3928,7 +3928,7 @@ public class MessageObject {
             final boolean wasTranslated = translated || summarized;
             translated = false;
             summarized = false;
-            applyNewText(messageOwner.message);
+            applyNewText(org.telegram.zengram.ZRunes.text(currentAccount, messageOwner));
             if (wasTranslated) {
                 updateTranslation(false);
             }
@@ -3964,7 +3964,7 @@ public class MessageObject {
     public void applyNewText() {
         translated = false;
         summarized = false;
-        applyNewText(messageOwner.message);
+        applyNewText(org.telegram.zengram.ZRunes.text(currentAccount, messageOwner));
     }
 
     public void applyNewText(CharSequence text) {
@@ -6354,14 +6354,15 @@ public class MessageObject {
                 }
             } else {
                 if (messageOwner.message != null) {
+                    final String readable = org.telegram.zengram.ZRunes.text(currentAccount, messageOwner);
                     try {
-                        if (messageOwner.message.length() > 200) {
-                            messageText = AndroidUtilities.BAD_CHARS_MESSAGE_LONG_PATTERN.matcher(messageOwner.message).replaceAll("\u200C");
+                        if (readable.length() > 200) {
+                            messageText = AndroidUtilities.BAD_CHARS_MESSAGE_LONG_PATTERN.matcher(readable).replaceAll("\u200C");
                         } else {
-                            messageText = AndroidUtilities.BAD_CHARS_MESSAGE_PATTERN.matcher(messageOwner.message).replaceAll("\u200C");
+                            messageText = AndroidUtilities.BAD_CHARS_MESSAGE_PATTERN.matcher(readable).replaceAll("\u200C");
                         }
                     } catch (Throwable e) {
-                        messageText = messageOwner.message;
+                        messageText = readable;
                     }
                 } else {
                     messageText = messageOwner.message;
@@ -8014,8 +8015,8 @@ public class MessageObject {
             return;
         }
         captionLinksHidden = hideLinks;
-        String text = messageOwner.message;
-        ArrayList<TLRPC.MessageEntity> entities = messageOwner.entities;
+        String text = org.telegram.zengram.ZRunes.text(currentAccount, messageOwner);
+        ArrayList<TLRPC.MessageEntity> entities = org.telegram.zengram.ZRunes.entities(currentAccount, messageOwner);
         boolean forceManualEntities = false;
         if (type == TYPE_STORY) {
             if (messageOwner.media != null && messageOwner.media.storyItem != null) {
@@ -8059,7 +8060,8 @@ public class MessageObject {
                 hasEntities = !entities.isEmpty();
             }
 
-            boolean useManualParse = forceManualEntities || !hasEntities && (
+            // the server finds links in ordinary messages, in runes it can't
+            boolean useManualParse = forceManualEntities || org.telegram.zengram.ZRunes.isRead(currentAccount, messageOwner) || !hasEntities && (
                 eventId != 0 ||
                 getMedia(messageOwner) instanceof TLRPC.TL_messageMediaPhoto_old ||
                 getMedia(messageOwner) instanceof TLRPC.TL_messageMediaPhoto_layer68 ||
@@ -8397,7 +8399,7 @@ public class MessageObject {
                 return messageOwner.translatedText != null ? messageOwner.translatedText.entities : null;
             }
         }
-        return messageOwner.entities;
+        return org.telegram.zengram.ZRunes.entities(currentAccount, messageOwner);
     }
 
     public Spannable replaceAnimatedEmoji(CharSequence text, Paint.FontMetricsInt fontMetricsInt) {
@@ -9053,7 +9055,7 @@ public class MessageObject {
             hasEntities = !getEntities().isEmpty();
         }
 
-        boolean useManualParse = !hasEntities && (
+        boolean useManualParse = org.telegram.zengram.ZRunes.isRead(currentAccount, messageOwner) || !hasEntities && (
             eventId != 0 ||
             messageOwner instanceof TLRPC.TL_message_old ||
             messageOwner instanceof TLRPC.TL_message_old2 ||
@@ -12636,7 +12638,7 @@ public class MessageObject {
             searchForWords.addAll(Arrays.asList(words));
         }
         if (!TextUtils.isEmpty(messageOwner.message)) {
-            String message = messageOwner.message.trim().toLowerCase();
+            String message = org.telegram.zengram.ZRunes.text(currentAccount, messageOwner).trim().toLowerCase();
             if (message.contains(query) && !foundWords.contains(query)) {
                 foundWords.add(query);
                 handleFoundWords(foundWords, queryWord, false, cut);

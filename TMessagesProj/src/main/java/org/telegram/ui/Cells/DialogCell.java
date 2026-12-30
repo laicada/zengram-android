@@ -6190,7 +6190,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 }
             }
         } else if (message.messageOwner.message != null) {
-            CharSequence mess = message.messageOwner.message;
+            CharSequence mess = org.telegram.zengram.ZRunes.text(currentAccount, message.messageOwner);
             if (message.hasHighlightedWords()) {
                 if (message.messageTrimmedToHighlight != null) {
                     mess = message.messageTrimmedToHighlight;

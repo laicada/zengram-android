@@ -2167,15 +2167,15 @@ public class NotificationsController extends BaseController implements Notificat
                                 if (object.isMusic()) {
                                     return LocaleController.formatString(R.string.NotificationActionPinnedMusic, name, getTitle(chat));
                                 } else if (object.isVideo()) {
-                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                        String message = "\uD83D\uDCF9 " + object.messageOwner.message;
+                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                        String message = "\uD83D\uDCF9 " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                         return LocaleController.formatString(R.string.NotificationActionPinnedText, name, message, getTitle(chat));
                                     } else {
                                         return LocaleController.formatString(R.string.NotificationActionPinnedVideo, name, getTitle(chat));
                                     }
                                 } else if (object.isGif()) {
-                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                        String message = "\uD83C\uDFAC " + object.messageOwner.message;
+                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                        String message = "\uD83C\uDFAC " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                         return LocaleController.formatString(R.string.NotificationActionPinnedText, name, message, getTitle(chat));
                                     } else {
                                         return LocaleController.formatString(R.string.NotificationActionPinnedGif, name, getTitle(chat));
@@ -2192,8 +2192,8 @@ public class NotificationsController extends BaseController implements Notificat
                                         return LocaleController.formatString(R.string.NotificationActionPinnedSticker, name, getTitle(chat));
                                     }
                                 } else if (object.messageOwner.media instanceof TLRPC.TL_messageMediaDocument) {
-                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                        String message = "\uD83D\uDCCE " + object.messageOwner.message;
+                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                        String message = "\uD83D\uDCCE " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                         return LocaleController.formatString(R.string.NotificationActionPinnedText, name, message, getTitle(chat));
                                     } else {
                                         return LocaleController.formatString(R.string.NotificationActionPinnedFile, name, getTitle(chat));
@@ -2216,8 +2216,8 @@ public class NotificationsController extends BaseController implements Notificat
                                     TLRPC.TL_messageMediaToDo mediaPoll = (TLRPC.TL_messageMediaToDo) object.messageOwner.media;
                                     return LocaleController.formatString(R.string.NotificationActionPinnedTodo2, name, getTitle(chat), mediaPoll.todo.title.text);
                                 } else if (object.messageOwner.media instanceof TLRPC.TL_messageMediaPhoto) {
-                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                        String message = "\uD83D\uDDBC " + object.messageOwner.message;
+                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                        String message = "\uD83D\uDDBC " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                         return LocaleController.formatString(R.string.NotificationActionPinnedText, name, message, getTitle(chat));
                                     } else {
                                         return LocaleController.formatString(R.string.NotificationActionPinnedPhoto, name, getTitle(chat));
@@ -2242,15 +2242,15 @@ public class NotificationsController extends BaseController implements Notificat
                                 if (object.isMusic()) {
                                     return LocaleController.formatString(R.string.NotificationActionPinnedMusicChannel, getTitle(chat));
                                 } else if (object.isVideo()) {
-                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                        String message = "\uD83D\uDCF9 " + object.messageOwner.message;
+                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                        String message = "\uD83D\uDCF9 " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                         return LocaleController.formatString(R.string.NotificationActionPinnedTextChannel, getTitle(chat), message);
                                     } else {
                                         return LocaleController.formatString(R.string.NotificationActionPinnedVideoChannel, getTitle(chat));
                                     }
                                 } else if (object.isGif()) {
-                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                        String message = "\uD83C\uDFAC " + object.messageOwner.message;
+                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                        String message = "\uD83C\uDFAC " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                         return LocaleController.formatString(R.string.NotificationActionPinnedTextChannel, getTitle(chat), message);
                                     } else {
                                         return LocaleController.formatString(R.string.NotificationActionPinnedGifChannel, getTitle(chat));
@@ -2267,8 +2267,8 @@ public class NotificationsController extends BaseController implements Notificat
                                         return LocaleController.formatString(R.string.NotificationActionPinnedStickerChannel, getTitle(chat));
                                     }
                                 } else if (object.messageOwner.media instanceof TLRPC.TL_messageMediaDocument) {
-                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                        String message = "\uD83D\uDCCE " + object.messageOwner.message;
+                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                        String message = "\uD83D\uDCCE " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                         return LocaleController.formatString(R.string.NotificationActionPinnedTextChannel, getTitle(chat), message);
                                     } else {
                                         return LocaleController.formatString(R.string.NotificationActionPinnedFileChannel, getTitle(chat));
@@ -2291,8 +2291,8 @@ public class NotificationsController extends BaseController implements Notificat
                                     TLRPC.TL_messageMediaToDo mediaPoll = (TLRPC.TL_messageMediaToDo) object.messageOwner.media;
                                     return LocaleController.formatString(R.string.NotificationActionPinnedTodoChannel2, getTitle(chat), mediaPoll.todo.title.text);
                                 } else if (object.messageOwner.media instanceof TLRPC.TL_messageMediaPhoto) {
-                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                        String message = "\uD83D\uDDBC " + object.messageOwner.message;
+                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                        String message = "\uD83D\uDDBC " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                         return LocaleController.formatString(R.string.NotificationActionPinnedTextChannel, getTitle(chat), message);
                                     } else {
                                         return LocaleController.formatString(R.string.NotificationActionPinnedPhotoChannel, getTitle(chat));
@@ -2317,15 +2317,15 @@ public class NotificationsController extends BaseController implements Notificat
                                 if (object.isMusic()) {
                                     return LocaleController.formatString(R.string.NotificationActionPinnedMusicUser, name);
                                 } else if (object.isVideo()) {
-                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                        String message = "\uD83D\uDCF9 " + object.messageOwner.message;
+                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                        String message = "\uD83D\uDCF9 " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                         return LocaleController.formatString(R.string.NotificationActionPinnedTextUser, name, message);
                                     } else {
                                         return LocaleController.formatString(R.string.NotificationActionPinnedVideoUser, name);
                                     }
                                 } else if (object.isGif()) {
-                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                        String message = "\uD83C\uDFAC " + object.messageOwner.message;
+                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                        String message = "\uD83C\uDFAC " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                         return LocaleController.formatString(R.string.NotificationActionPinnedTextUser, name, message);
                                     } else {
                                         return LocaleController.formatString(R.string.NotificationActionPinnedGifUser, name);
@@ -2342,8 +2342,8 @@ public class NotificationsController extends BaseController implements Notificat
                                         return LocaleController.formatString(R.string.NotificationActionPinnedStickerUser, name);
                                     }
                                 } else if (object.messageOwner.media instanceof TLRPC.TL_messageMediaDocument) {
-                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                        String message = "\uD83D\uDCCE " + object.messageOwner.message;
+                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                        String message = "\uD83D\uDCCE " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                         return LocaleController.formatString(R.string.NotificationActionPinnedTextUser, name, message);
                                     } else {
                                         return LocaleController.formatString(R.string.NotificationActionPinnedFileUser, name);
@@ -2366,8 +2366,8 @@ public class NotificationsController extends BaseController implements Notificat
                                     TLRPC.TL_messageMediaToDo mediaPoll = (TLRPC.TL_messageMediaToDo) object.messageOwner.media;
                                     return LocaleController.formatString(R.string.NotificationActionPinnedTodoUser, name, mediaPoll.todo.title.text);
                                 } else if (object.messageOwner.media instanceof TLRPC.TL_messageMediaPhoto) {
-                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                        String message = "\uD83D\uDDBC " + object.messageOwner.message;
+                                    if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                        String message = "\uD83D\uDDBC " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                         return LocaleController.formatString(R.string.NotificationActionPinnedTextUser, name, message);
                                     } else {
                                         return LocaleController.formatString(R.string.NotificationActionPinnedPhotoUser, name);
@@ -2419,7 +2419,7 @@ public class NotificationsController extends BaseController implements Notificat
                     }
                 } else {
                     if (messageObject.isMediaEmpty()) {
-                        if (!TextUtils.isEmpty(messageObject.messageOwner.message)) {
+                        if (!TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
                             return replaceSpoilers(messageObject);
                         } else {
                             return LocaleController.getString(R.string.Message);
@@ -2444,7 +2444,7 @@ public class NotificationsController extends BaseController implements Notificat
                     } else if (messageObject.isRoundOnce()) {
                         return LocaleController.getString(R.string.AttachOnceRound);
                     } else if (messageObject.messageOwner.media instanceof TLRPC.TL_messageMediaPhoto) {
-                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
+                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
                             return "\uD83D\uDDBC " + replaceSpoilers(messageObject);
                         } else if (messageObject.messageOwner.media.ttl_seconds != 0) {
                             return LocaleController.getString(R.string.AttachDestructingPhoto);
@@ -2452,7 +2452,7 @@ public class NotificationsController extends BaseController implements Notificat
                             return LocaleController.getString(R.string.AttachPhoto);
                         }
                     } else if (messageObject.isVideo()) {
-                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
+                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
                             return "\uD83D\uDCF9 " + replaceSpoilers(messageObject);
                         } else if (messageObject.messageOwner.media.ttl_seconds != 0) {
                             return LocaleController.getString(R.string.AttachDestructingVideo);
@@ -2479,7 +2479,7 @@ public class NotificationsController extends BaseController implements Notificat
                         return LocaleController.getString(R.string.Todo);
                     } else if (messageObject.messageOwner.media instanceof TLRPC.TL_messageMediaWidget) {
                         // The caption, or "Widget" for a widget sent without one.
-                        if (TextUtils.isEmpty(messageObject.messageOwner.message)) {
+                        if (TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
                             return LocaleController.getString(R.string.AttachWidget);
                         }
                         return replaceSpoilers(messageObject);
@@ -2500,13 +2500,13 @@ public class NotificationsController extends BaseController implements Notificat
                                 return LocaleController.getString(R.string.AttachSticker);
                             }
                         } else if (messageObject.isGif()) {
-                            if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
+                            if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
                                 return "\uD83C\uDFAC " + replaceSpoilers(messageObject);
                             } else {
                                 return LocaleController.getString(R.string.AttachGif);
                             }
                         } else {
-                            if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
+                            if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
                                 return "\uD83D\uDCCE " + replaceSpoilers(messageObject);
                             } else {
                                 return LocaleController.getString(R.string.AttachDocument);
@@ -2543,17 +2543,18 @@ public class NotificationsController extends BaseController implements Notificat
         if (messageObject == null || messageObject.messageOwner == null) {
             return null;
         }
-        String text = messageObject.messageOwner.message;
+        String text = org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner);
         if (text == null || messageObject.messageOwner.entities == null) {
             return null;
         }
+        final ArrayList<TLRPC.MessageEntity> entities = org.telegram.zengram.ZRunes.entities(currentAccount, messageObject.messageOwner);
         StringBuilder stringBuilder = new StringBuilder(text);
         if (messageObject != null && messageObject.didSpoilLoginCode()) {
             return stringBuilder.toString();
         }
-        for (int i = 0; i < messageObject.messageOwner.entities.size(); i++) {
-            if (messageObject.messageOwner.entities.get(i) instanceof TLRPC.TL_messageEntitySpoiler) {
-                TLRPC.TL_messageEntitySpoiler spoiler = (TLRPC.TL_messageEntitySpoiler) messageObject.messageOwner.entities.get(i);
+        for (int i = 0; i < entities.size(); i++) {
+            if (entities.get(i) instanceof TLRPC.TL_messageEntitySpoiler) {
+                TLRPC.TL_messageEntitySpoiler spoiler = (TLRPC.TL_messageEntitySpoiler) entities.get(i);
                 for (int j = 0; j < spoiler.length; j++) {
                     stringBuilder.setCharAt(spoiler.offset + j, spoilerChars[j % spoilerChars.length]);
                 }
@@ -2567,7 +2568,7 @@ public class NotificationsController extends BaseController implements Notificat
             return LocaleController.getString(R.string.YouHaveNewMessage);
         }
         if (messageObject.isStoryPush || messageObject.isStoryMentionPush) {
-            return "!" + messageObject.messageOwner.message;
+            return "!" + org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner);
         }
         long dialogId = messageObject.messageOwner.dialog_id;
         long chatId = messageObject.messageOwner.peer_id.chat_id != 0 ? messageObject.messageOwner.peer_id.chat_id : messageObject.messageOwner.peer_id.channel_id;
@@ -2724,8 +2725,8 @@ public class NotificationsController extends BaseController implements Notificat
                     } else {
                         if (messageObject.isMediaEmpty()) {
                             if (!shortMessage) {
-                                if (!TextUtils.isEmpty(messageObject.messageOwner.message)) {
-                                    msg = LocaleController.formatString(R.string.NotificationMessageText, name, messageObject.messageOwner.message);
+                                if (!TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
+                                    msg = LocaleController.formatString(R.string.NotificationMessageText, name, org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner));
                                     text[0] = true;
                                 } else {
                                     msg = LocaleController.formatString(R.string.NotificationMessageNoText, name);
@@ -2734,8 +2735,8 @@ public class NotificationsController extends BaseController implements Notificat
                                 msg = LocaleController.formatString(R.string.NotificationMessageNoText, name);
                             }
                         } else if (messageObject.messageOwner.media instanceof TLRPC.TL_messageMediaPhoto) {
-                            if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
-                                msg = LocaleController.formatString(R.string.NotificationMessageText, name, "\uD83D\uDDBC " + messageObject.messageOwner.message);
+                            if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
+                                msg = LocaleController.formatString(R.string.NotificationMessageText, name, "\uD83D\uDDBC " + org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner));
                                 text[0] = true;
                             } else {
                                 if (messageObject.messageOwner.media.ttl_seconds != 0) {
@@ -2745,8 +2746,8 @@ public class NotificationsController extends BaseController implements Notificat
                                 }
                             }
                         } else if (messageObject.isVideo()) {
-                            if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
-                                msg = LocaleController.formatString(R.string.NotificationMessageText, name, "\uD83D\uDCF9 " + messageObject.messageOwner.message);
+                            if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
+                                msg = LocaleController.formatString(R.string.NotificationMessageText, name, "\uD83D\uDCF9 " + org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner));
                                 text[0] = true;
                             } else {
                                 if (messageObject.messageOwner.media.ttl_seconds != 0) {
@@ -2794,15 +2795,15 @@ public class NotificationsController extends BaseController implements Notificat
                                     msg = LocaleController.formatString(R.string.NotificationMessageSticker, name);
                                 }
                             } else if (messageObject.isGif()) {
-                                if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
-                                    msg = LocaleController.formatString(R.string.NotificationMessageText, name, "\uD83C\uDFAC " + messageObject.messageOwner.message);
+                                if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
+                                    msg = LocaleController.formatString(R.string.NotificationMessageText, name, "\uD83C\uDFAC " + org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner));
                                     text[0] = true;
                                 } else {
                                     msg = LocaleController.formatString(R.string.NotificationMessageGif, name);
                                 }
                             } else {
-                                if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
-                                    msg = LocaleController.formatString(R.string.NotificationMessageText, name, "\uD83D\uDCCE " + messageObject.messageOwner.message);
+                                if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
+                                    msg = LocaleController.formatString(R.string.NotificationMessageText, name, "\uD83D\uDCCE " + org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner));
                                     text[0] = true;
                                 } else {
                                     msg = LocaleController.formatString(R.string.NotificationMessageDocument, name);
@@ -2967,15 +2968,15 @@ public class NotificationsController extends BaseController implements Notificat
                                     if (object.isMusic()) {
                                         msg = LocaleController.formatString(R.string.NotificationActionPinnedMusic, name, getTitle(chat));
                                     } else if (object.isVideo()) {
-                                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                            String message = "\uD83D\uDCF9 " + object.messageOwner.message;
+                                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                            String message = "\uD83D\uDCF9 " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                             msg = LocaleController.formatString(R.string.NotificationActionPinnedText, name, message, getTitle(chat));
                                         } else {
                                             msg = LocaleController.formatString(R.string.NotificationActionPinnedVideo, name, getTitle(chat));
                                         }
                                     } else if (object.isGif()) {
-                                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                            String message = "\uD83C\uDFAC " + object.messageOwner.message;
+                                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                            String message = "\uD83C\uDFAC " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                             msg = LocaleController.formatString(R.string.NotificationActionPinnedText, name, message, getTitle(chat));
                                         } else {
                                             msg = LocaleController.formatString(R.string.NotificationActionPinnedGif, name, getTitle(chat));
@@ -2992,8 +2993,8 @@ public class NotificationsController extends BaseController implements Notificat
                                             msg = LocaleController.formatString(R.string.NotificationActionPinnedSticker, name, getTitle(chat));
                                         }
                                     } else if (object.messageOwner.media instanceof TLRPC.TL_messageMediaDocument) {
-                                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                            String message = "\uD83D\uDCCE " + object.messageOwner.message;
+                                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                            String message = "\uD83D\uDCCE " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                             msg = LocaleController.formatString(R.string.NotificationActionPinnedText, name, message, getTitle(chat));
                                         } else {
                                             msg = LocaleController.formatString(R.string.NotificationActionPinnedFile, name, getTitle(chat));
@@ -3016,8 +3017,8 @@ public class NotificationsController extends BaseController implements Notificat
                                         TLRPC.TL_messageMediaToDo mediaPoll = (TLRPC.TL_messageMediaToDo) object.messageOwner.media;
                                         msg = LocaleController.formatString(R.string.NotificationActionPinnedTodo2, name, getTitle(chat), mediaPoll.todo.title.text);
                                     } else if (object.messageOwner.media instanceof TLRPC.TL_messageMediaPhoto) {
-                                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                            String message = "\uD83D\uDDBC " + object.messageOwner.message;
+                                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                            String message = "\uD83D\uDDBC " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                             msg = LocaleController.formatString(R.string.NotificationActionPinnedText, name, message, getTitle(chat));
                                         } else {
                                             msg = LocaleController.formatString(R.string.NotificationActionPinnedPhoto, name, getTitle(chat));
@@ -3042,15 +3043,15 @@ public class NotificationsController extends BaseController implements Notificat
                                     if (object.isMusic()) {
                                         msg = LocaleController.formatString(R.string.NotificationActionPinnedMusicChannel, getTitle(chat));
                                     } else if (object.isVideo()) {
-                                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                            String message = "\uD83D\uDCF9 " + object.messageOwner.message;
+                                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                            String message = "\uD83D\uDCF9 " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                             msg = LocaleController.formatString(R.string.NotificationActionPinnedTextChannel, getTitle(chat), message);
                                         } else {
                                             msg = LocaleController.formatString(R.string.NotificationActionPinnedVideoChannel, getTitle(chat));
                                         }
                                     } else if (object.isGif()) {
-                                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                            String message = "\uD83C\uDFAC " + object.messageOwner.message;
+                                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                            String message = "\uD83C\uDFAC " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                             msg = LocaleController.formatString(R.string.NotificationActionPinnedTextChannel, getTitle(chat), message);
                                         } else {
                                             msg = LocaleController.formatString(R.string.NotificationActionPinnedGifChannel, getTitle(chat));
@@ -3067,8 +3068,8 @@ public class NotificationsController extends BaseController implements Notificat
                                             msg = LocaleController.formatString(R.string.NotificationActionPinnedStickerChannel, getTitle(chat));
                                         }
                                     } else if (object.messageOwner.media instanceof TLRPC.TL_messageMediaDocument) {
-                                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                            String message = "\uD83D\uDCCE " + object.messageOwner.message;
+                                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                            String message = "\uD83D\uDCCE " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                             msg = LocaleController.formatString(R.string.NotificationActionPinnedTextChannel, getTitle(chat), message);
                                         } else {
                                             msg = LocaleController.formatString(R.string.NotificationActionPinnedFileChannel, getTitle(chat));
@@ -3091,8 +3092,8 @@ public class NotificationsController extends BaseController implements Notificat
                                         TLRPC.TL_messageMediaToDo mediaPoll = (TLRPC.TL_messageMediaToDo) object.messageOwner.media;
                                         msg = LocaleController.formatString(R.string.NotificationActionPinnedTodoChannel2, getTitle(chat), mediaPoll.todo.title.text);
                                     } else if (object.messageOwner.media instanceof TLRPC.TL_messageMediaPhoto) {
-                                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(object.messageOwner.message)) {
-                                            String message = "\uD83D\uDDBC " + object.messageOwner.message;
+                                        if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner))) {
+                                            String message = "\uD83D\uDDBC " + org.telegram.zengram.ZRunes.text(currentAccount, object.messageOwner);
                                             msg = LocaleController.formatString(R.string.NotificationActionPinnedTextChannel, getTitle(chat), message);
                                         } else {
                                             msg = LocaleController.formatString(R.string.NotificationActionPinnedPhotoChannel, getTitle(chat));
@@ -3128,8 +3129,8 @@ public class NotificationsController extends BaseController implements Notificat
                         }
                     } else if (ChatObject.isChannel(chat) && !chat.megagroup) {
                         if (messageObject.isMediaEmpty()) {
-                            if (!shortMessage && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
-                                msg = LocaleController.formatString(R.string.NotificationMessageText, name, messageObject.messageOwner.message);
+                            if (!shortMessage && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
+                                msg = LocaleController.formatString(R.string.NotificationMessageText, name, org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner));
                                 text[0] = true;
                             } else {
                                 msg = LocaleController.formatString(R.string.ChannelMessageNoText, name);
@@ -3138,15 +3139,15 @@ public class NotificationsController extends BaseController implements Notificat
                             TLRPC.TL_messageMediaPaidMedia paidMedia = (TLRPC.TL_messageMediaPaidMedia) MessageObject.getMedia(messageObject);
                             msg = LocaleController.formatPluralString("NotificationChannelMessagePaidMedia", (int) paidMedia.stars_amount, getTitle(chat));
                         } else if (messageObject.messageOwner.media instanceof TLRPC.TL_messageMediaPhoto) {
-                            if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
-                                msg = LocaleController.formatString(R.string.NotificationMessageText, name, "\uD83D\uDDBC " + messageObject.messageOwner.message);
+                            if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
+                                msg = LocaleController.formatString(R.string.NotificationMessageText, name, "\uD83D\uDDBC " + org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner));
                                 text[0] = true;
                             } else {
                                 msg = LocaleController.formatString(R.string.ChannelMessagePhoto, name);
                             }
                         } else if (messageObject.isVideo()) {
-                            if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
-                                msg = LocaleController.formatString(R.string.NotificationMessageText, name, "\uD83D\uDCF9 " + messageObject.messageOwner.message);
+                            if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
+                                msg = LocaleController.formatString(R.string.NotificationMessageText, name, "\uD83D\uDCF9 " + org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner));
                                 text[0] = true;
                             } else {
                                 msg = LocaleController.formatString(R.string.ChannelMessageVideo, name);
@@ -3186,15 +3187,15 @@ public class NotificationsController extends BaseController implements Notificat
                                     msg = LocaleController.formatString(R.string.ChannelMessageSticker, name);
                                 }
                             } else if (messageObject.isGif()) {
-                                if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
-                                    msg = LocaleController.formatString(R.string.NotificationMessageText, name, "\uD83C\uDFAC " + messageObject.messageOwner.message);
+                                if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
+                                    msg = LocaleController.formatString(R.string.NotificationMessageText, name, "\uD83C\uDFAC " + org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner));
                                     text[0] = true;
                                 } else {
                                     msg = LocaleController.formatString(R.string.ChannelMessageGIF, name);
                                 }
                             } else {
-                                if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
-                                    msg = LocaleController.formatString(R.string.NotificationMessageText, name, "\uD83D\uDCCE " + messageObject.messageOwner.message);
+                                if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
+                                    msg = LocaleController.formatString(R.string.NotificationMessageText, name, "\uD83D\uDCCE " + org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner));
                                     text[0] = true;
                                 } else {
                                     msg = LocaleController.formatString(R.string.ChannelMessageDocument, name);
@@ -3210,8 +3211,8 @@ public class NotificationsController extends BaseController implements Notificat
                         }
                     } else {
                         if (messageObject.isMediaEmpty()) {
-                            if (!shortMessage && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
-                                msg = LocaleController.formatString(R.string.NotificationMessageGroupText, name, getTitle(chat), messageObject.messageOwner.message);
+                            if (!shortMessage && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
+                                msg = LocaleController.formatString(R.string.NotificationMessageGroupText, name, getTitle(chat), org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner));
                             } else {
                                 msg = LocaleController.formatString(R.string.NotificationMessageGroupNoText, name, getTitle(chat));
                             }
@@ -3219,14 +3220,14 @@ public class NotificationsController extends BaseController implements Notificat
                             TLRPC.TL_messageMediaPaidMedia paidMedia = (TLRPC.TL_messageMediaPaidMedia) MessageObject.getMedia(messageObject);
                             msg = LocaleController.formatPluralString("NotificationChatMessagePaidMedia", (int) paidMedia.stars_amount, name, getTitle(chat));
                         } else if (messageObject.messageOwner.media instanceof TLRPC.TL_messageMediaPhoto) {
-                            if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
-                                msg = LocaleController.formatString(R.string.NotificationMessageGroupText, name, getTitle(chat), "\uD83D\uDDBC " + messageObject.messageOwner.message);
+                            if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
+                                msg = LocaleController.formatString(R.string.NotificationMessageGroupText, name, getTitle(chat), "\uD83D\uDDBC " + org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner));
                             } else {
                                 msg = LocaleController.formatString(R.string.NotificationMessageGroupPhoto, name, getTitle(chat));
                             }
                         } else if (messageObject.isVideo()) {
-                            if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
-                                msg = LocaleController.formatString(R.string.NotificationMessageGroupText, name, getTitle(chat), "\uD83D\uDCF9 " + messageObject.messageOwner.message);
+                            if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
+                                msg = LocaleController.formatString(R.string.NotificationMessageGroupText, name, getTitle(chat), "\uD83D\uDCF9 " + org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner));
                             } else {
                                 msg = LocaleController.formatString(R.string.NotificationMessageGroupVideo, name, getTitle(chat));
                             }
@@ -3269,14 +3270,14 @@ public class NotificationsController extends BaseController implements Notificat
                                     msg = LocaleController.formatString(R.string.NotificationMessageGroupSticker, name, getTitle(chat));
                                 }
                             } else if (messageObject.isGif()) {
-                                if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
-                                    msg = LocaleController.formatString(R.string.NotificationMessageGroupText, name, getTitle(chat), "\uD83C\uDFAC " + messageObject.messageOwner.message);
+                                if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
+                                    msg = LocaleController.formatString(R.string.NotificationMessageGroupText, name, getTitle(chat), "\uD83C\uDFAC " + org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner));
                                 } else {
                                     msg = LocaleController.formatString(R.string.NotificationMessageGroupGif, name, getTitle(chat));
                                 }
                             } else {
-                                if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
-                                    msg = LocaleController.formatString(R.string.NotificationMessageGroupText, name, getTitle(chat), "\uD83D\uDCCE " + messageObject.messageOwner.message);
+                                if (!shortMessage && Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner))) {
+                                    msg = LocaleController.formatString(R.string.NotificationMessageGroupText, name, getTitle(chat), "\uD83D\uDCCE " + org.telegram.zengram.ZRunes.text(currentAccount, messageObject.messageOwner));
                                 } else {
                                     msg = LocaleController.formatString(R.string.NotificationMessageGroupDocument, name, getTitle(chat));
                                 }

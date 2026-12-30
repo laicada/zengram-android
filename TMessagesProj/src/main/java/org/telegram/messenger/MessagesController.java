@@ -15895,6 +15895,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     protected void deleteMessagesByPush(long dialogId, ArrayList<Integer> ids, long channelId) {
+        if (org.telegram.zengram.ZHistory.keepDeleted(currentAccount, channelId != 0 ? -channelId : 0, ids)) {
+            return;
+        }
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
             AndroidUtilities.runOnUIThread(() -> {
                 getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, ids, channelId, false);
@@ -17162,6 +17165,9 @@ public class MessagesController extends BaseController implements NotificationCe
                     value = getMessagesStorage().getDialogReadMax(true, dialogId);
                 }
                 dialogs_read_outbox_max.put(dialogId, Math.max(value, update.max_id));
+            } else if (baseUpdate instanceof TLGen_Update_updateDeleteMessages
+                    && org.telegram.zengram.ZHistory.keepDeleted(currentAccount, 0, ((TLGen_Update_updateDeleteMessages) baseUpdate).messages)) {
+                // Zengram: the messages stay, marked as deleted
             } else if (baseUpdate instanceof TLGen_Update_updateDeleteMessages) {
                 TLGen_Update_updateDeleteMessages update = (TLGen_Update_updateDeleteMessages) baseUpdate;
                 if (deletedMessages == null) {
@@ -17686,6 +17692,9 @@ public class MessagesController extends BaseController implements NotificationCe
                     value = getMessagesStorage().getDialogReadMax(true, dialogId);
                 }
                 dialogs_read_outbox_max.put(dialogId, Math.max(value, update.max_id));
+            } else if (baseUpdate instanceof TLGen_Update_updateDeleteChannelMessages
+                    && org.telegram.zengram.ZHistory.keepDeleted(currentAccount, -((TLGen_Update_updateDeleteChannelMessages) baseUpdate).channel_id, ((TLGen_Update_updateDeleteChannelMessages) baseUpdate).messages)) {
+                // Zengram: the messages stay, marked as deleted
             } else if (baseUpdate instanceof TLGen_Update_updateDeleteChannelMessages) {
                 TLGen_Update_updateDeleteChannelMessages update = (TLGen_Update_updateDeleteChannelMessages) baseUpdate;
                 if (BuildVars.LOGS_ENABLED) {
@@ -18201,6 +18210,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 for (int a = 0, size2 = messageObjects.size(); a < size2; a++) {
                     messagesRes.messages.add(messageObjects.get(a).messageOwner);
                 }
+                org.telegram.zengram.ZHistory.rememberEdits(currentAccount, editingMessages.keyAt(b), messageObjects);
                 getMessagesStorage().putMessages(messagesRes, editingMessages.keyAt(b), -2, 0, false, 0, 0);
             }
             LongSparseArray<ArrayList<MessageObject>> editingMessagesFinal = editingMessages;
@@ -19663,6 +19673,9 @@ public class MessagesController extends BaseController implements NotificationCe
 
     private void deleteMessagesUpTo(long dialogId, long channelId, int topicId, int maxId) {
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
+            if (org.telegram.zengram.ZHistory.keepDeletedUpTo(currentAccount, dialogId, topicId, maxId)) {
+                return;
+            }
             final ArrayList<Integer> ids = getMessagesStorage().deleteMessagesUpTo(dialogId, channelId, topicId, maxId);
             AndroidUtilities.runOnUIThread(() -> {
                 if (!ids.isEmpty()) {
@@ -20308,6 +20321,7 @@ public class MessagesController extends BaseController implements NotificationCe
         boolean hasNotOutMessage = false;
         if (!scheduled && !quickReplies && !welcomeMessages) {
             checkDialogReplied(dialogId, messages);
+            org.telegram.zengram.ZHiddenChats.received(currentAccount, dialogId, messages);
             for (int a = 0; a < messages.size(); a++) {
                 MessageObject message = messages.get(a);
                 if (lastMessage == null || (!isEncryptedChat && message.getId() > lastMessage.getId() || (isEncryptedChat || message.getId() < 0 && lastMessage.getId() < 0) && message.getId() < lastMessage.getId()) || message.messageOwner.date > lastMessage.messageOwner.date) {
@@ -20826,7 +20840,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 for (int a = 0, N = allDialogs.size(); a < N; a++) {
                     final TLGen_Dialog d = allDialogs.get(a);
                     final boolean isCommunity = d instanceof TLGen_Dialog_dialogCommunity;
-                    if (d instanceof TLGen_Dialog_dialog || isCommunity) {
+                    if ((d instanceof TLGen_Dialog_dialog || isCommunity) && !org.telegram.zengram.ZHiddenChats.isHidden(currentAccount, d)) {
                         long dialogId = d.id;
                         if (isCommunity) {
                             TLGen_Chat community = getChat(-dialogId);
@@ -21059,7 +21073,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     private void addDialogToItsFolder(int index, TLGen_Dialog dialog) {
-        if (isNewsOnlyDialog(dialog.id)) return;
+        if (isNewsOnlyDialog(dialog.id) || org.telegram.zengram.ZHiddenChats.isHidden(currentAccount, dialog)) return;
         int folderId;
         if (dialog instanceof TLGen_Dialog_dialogFolder) {
             folderId = 0;

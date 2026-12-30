@@ -12299,7 +12299,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (currentCaption != null) {
             message = currentCaption.toString();
         } else {
-            message = messageObject.messageOwner.message;
+            message = org.telegram.zengram.ZRunes.text(messageObject.currentAccount, messageObject.messageOwner);
         }
         if (message == null || TextUtils.isEmpty(message)) {
             if (!urlPathSelection.isEmpty()) {
@@ -16567,6 +16567,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
         }
         timeString = timeString(currentMessageObject, messageObject, edited, currentMessagesGroup != null ? currentMessagesGroup.getMaxEditDate() : messageObject.messageOwner.edit_date);
+        if (org.telegram.zengram.ZHistory.isDeleted(messageObject)) {
+            timeString = org.telegram.zengram.ZText.get("deleted", "удалено") + " " + timeString;
+        }
         if (currentMessageObject.messageOwner.video_processing_pending) {
             timeString = formatString(R.string.ScheduledTimeApprox, timeString);
         }

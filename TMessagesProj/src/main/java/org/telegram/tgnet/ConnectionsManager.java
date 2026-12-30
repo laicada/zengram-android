@@ -378,6 +378,19 @@ public class ConnectionsManager extends BaseController {
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("send request " + object + " with token = " + requestToken);
         }
+        final boolean ghost = org.telegram.zengram.ZGhost.swallows(object);
+        if (ghost || !org.telegram.zengram.ZRunes.prepare(currentAccount, object)) {
+            final TLRPC.TL_error refused = ghost ? org.telegram.zengram.ZGhost.error() : org.telegram.zengram.ZRunes.error();
+            Utilities.stageQueue.postRunnable(() -> {
+                if (onComplete != null) {
+                    onComplete.run(null, refused);
+                } else if (onCompleteTimestamp != null) {
+                    onCompleteTimestamp.run(null, refused, 0);
+                }
+            });
+            object.freeResources();
+            return;
+        }
         try {
             NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());
             object.serializeToStream(buffer);
@@ -432,6 +445,7 @@ public class ConnectionsManager extends BaseController {
                     }
                     if (resp != null) {
                         resp.networkType = networkType;
+                        org.telegram.zengram.ZGhost.done(currentAccount, object);
                     }
                     if (BuildVars.LOGS_ENABLED) {
                         FileLog.d("java received " + resp + (error != null ? " error = " + error : "") + " messageId = 0x" + Long.toHexString(requestMsgId));

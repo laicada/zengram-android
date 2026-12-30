@@ -4431,6 +4431,14 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     }
 
     public void sendMessage(SendMessageParams sendMessageParams) {
+        if (!org.telegram.zengram.ZRunesSending.locked(currentAccount, sendMessageParams)) {
+            sendMessageInternal(sendMessageParams);
+            return;
+        }
+        org.telegram.zengram.ZRunesSending.send(currentAccount, sendMessageParams, this::sendMessageInternal);
+    }
+
+    private void sendMessageInternal(SendMessageParams sendMessageParams) {
         final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                 sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
         String message = sendMessageParams.message;
@@ -4522,7 +4530,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (payStars != sendMessageParams.payStars && !isGroup && ephemeralReceiverBotId == 0) {
             AlertsCreator.ensurePaidMessageConfirmation(currentAccount, peer, 1, newPayStars -> {
                 sendMessageParams.payStars = newPayStars;
-                sendMessage(sendMessageParams);
+                sendMessageInternal(sendMessageParams);
             });
             return;
         }

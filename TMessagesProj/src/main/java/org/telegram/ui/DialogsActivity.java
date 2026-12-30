@@ -714,6 +714,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private final static int add_to_folder = 109;
     private final static int remove_from_folder = 110;
     private final static int community_ungroup = 111;
+    private final static int zengram_hide = 1200;
 
     private final static int ARCHIVE_ITEM_STATE_PINNED = 0;
     private final static int ARCHIVE_ITEM_STATE_SHOWED = 1;
@@ -3946,6 +3947,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         undoView.showWithAction(did, UndoView.ACTION_REMOVED_FROM_FOLDER, neverShow.size(), filter, null, null);
                     }
                     hideActionMode(false);
+                } else if (id == zengram_hide) {
+                    final int count = selectedDialogs.size();
+                    for (long did : new ArrayList<>(selectedDialogs)) {
+                        if (did != getUserConfig().getClientUserId()) {
+                            org.telegram.zengram.ZHiddenChats.hide(currentAccount, did);
+                        }
+                    }
+                    hideActionMode(false);
+                    org.telegram.zengram.ui.ZDialogs.toast(DialogsActivity.this, count == 1
+                            ? org.telegram.zengram.ZText.get("The chat is hidden. It is in Settings > Zengram > Hidden chats.", "Чат скрыт. Он в Настройки > Zengram > Скрытые чаты.")
+                            : org.telegram.zengram.ZText.get("The chats are hidden. They are in Settings > Zengram > Hidden chats.", "Чаты скрыты. Они в Настройки > Zengram > Скрытые чаты."));
                 } else if (id == pin || id == read || id == delete || id == clear || id == mute || id == archive || id == block || id == archive2 || id == pin2) {
                     performSelectedDialogsAction(selectedDialogs, id, true, false);
                 }
@@ -6689,6 +6701,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         ActionBarMenuItem otherItem = actionMode.addItemWithWidth(0, R.drawable.ic_ab_other, dp(48), LocaleController.getString(R.string.AccDescrMoreOptions));
         actionMode.addView(new View(getContext()), LayoutHelper.createLinear(5, LayoutHelper.MATCH_PARENT));
         archiveItem = otherItem.addSubItem(archive, R.drawable.msg_archive, LocaleController.getString(R.string.Archive));
+        otherItem.addSubItem(zengram_hide, R.drawable.msg_archive_hide, org.telegram.zengram.ZText.get("Hide from the list", "Скрыть из списка"));
         pin2Item = otherItem.addSubItem(pin2, R.drawable.msg_pin, LocaleController.getString(R.string.DialogPin));
         addToFolderItem = otherItem.addSubItem(add_to_folder, R.drawable.msg_addfolder, LocaleController.getString(R.string.FilterAddTo));
         removeFromFolderItem = otherItem.addSubItem(remove_from_folder, R.drawable.msg_removefolder, LocaleController.getString(R.string.FilterRemoveFrom));
