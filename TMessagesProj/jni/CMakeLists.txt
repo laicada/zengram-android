@@ -125,6 +125,7 @@ add_library(tgnet STATIC
         tgnet/DhPrime.cpp
         tgnet/Config.cpp
         tgnet/EngineHost.cpp
+        tgnet/ZengramBypass.cpp
         tgnet/ConnectionsManagerEngine.cpp)
 target_compile_options(tgnet PRIVATE
         -Wall -frtti -finline-functions -ffast-math)

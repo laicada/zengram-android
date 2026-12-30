@@ -10,6 +10,7 @@
 #include "EngineHost.h"
 #include "ConnectionsManager.h"
 #include "FileLog.h"
+#include "ZengramBypass.h"
 
 // The engine lists the device's interfaces (route hints, cellular detection) with getifaddrs, which bionic has from
 // Android 7 (API 24) on; minSdk is 23. These look the functions up in libc at run time: on Android 6 the list is
@@ -78,6 +79,9 @@ EngineHost *EngineHost::getInstance() {
 EngineHost::EngineHost() {
     // 0: the engine's own count of reactor threads (main sessions on the first, workers spread over the others).
     mtEngine = mt_engine_create(0, this, onEvent, onLog);
+    if (mtEngine != nullptr) {
+        ZengramBypass::engineCreated(mtEngine);
+    }
 }
 
 uint64_t EngineHost::createSession(int32_t instanceNum, const MTSessionSetup &setup) {
@@ -85,6 +89,7 @@ uint64_t EngineHost::createSession(int32_t instanceNum, const MTSessionSetup &se
     uint64_t session = mt_session_create(mtEngine, &setup);
     if (session != 0) {
         owners[session] = instanceNum;
+        ZengramBypass::sessionCreated(session, setup.datacenter_id, setup.obfuscation_dc_id, setup.proxy.kind != MTProxyKindNone && setup.role == MTSessionRoleWorker && setup.keep_connected && !setup.generate_key);
     }
     return session;
 }
@@ -94,6 +99,7 @@ void EngineHost::destroySession(uint64_t session) {
         std::lock_guard<std::recursive_mutex> lock(mutex);
         owners.erase(session);
     }
+    ZengramBypass::sessionDestroyed(session);
     mt_session_destroy(mtEngine, session);
 }
 
@@ -119,6 +125,13 @@ uint64_t EngineHost::nextRequestId() {
 
 void EngineHost::onEvent(void *context, MTSessionHandle session, const MTEvent *event) {
     auto host = (EngineHost *) context;
+    if (event->kind == MTEventKindRouteMemoryChanged) {
+        if (event->payload != nullptr) {
+            ZengramBypass::routeMemoryChanged(mt_buffer_data(event->payload), mt_buffer_length(event->payload));
+            mt_buffer_free(event->payload);
+        }
+        return;
+    }
     int32_t instanceNum;
     {
         std::lock_guard<std::recursive_mutex> lock(host->mutex);

@@ -1,3 +1,4 @@
+#include "tgnet/ZengramBypass.h"
 #include <jni.h>
 #include "tgnet/ApiScheme.h"
 #include "tgnet/BuffersStorage.h"
@@ -557,6 +558,10 @@ extern "C" int registerNativeTgNetFunctions(JavaVM *vm, JNIEnv *env) {
     }
     
     if (!registerNativeMethods(env, ConnectionsManagerClassPathName, ConnectionsManagerMethods, sizeof(ConnectionsManagerMethods) / sizeof(ConnectionsManagerMethods[0]))) {
+        return JNI_FALSE;
+    }
+
+    if (!ZengramBypass::registerNatives(vm, env)) {
         return JNI_FALSE;
     }
 
