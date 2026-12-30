@@ -37,13 +37,18 @@ PY
 }
 
 adb install -g app.apk || exit 1
+adb shell settings put global hide_error_dialogs 1
 adb logcat -c
 adb shell am start -W -n $P/org.telegram.messenger.DefaultIcon
 sleep 20
 shot start
 tap 'start messaging'
-sleep 6
+sleep 8
 shot login
+tap '^(continue|allow|ok)$'
+sleep 3
+shot login2
+adb shell input keyevent BACK
 adb shell input keyevent HOME
 sleep 5
 echo "PID after going home: $(adb shell pidof $P)"
