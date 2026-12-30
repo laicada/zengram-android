@@ -12,6 +12,7 @@ import android.os.Build;
 
 import androidx.core.app.NotificationCompat;
 
+import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.R;
 import org.telegram.ui.LaunchActivity;
@@ -29,7 +30,16 @@ public final class KeepAlive {
     private static final String CHANNEL = "zengram_connection";
     private static final int NOTIFICATION_ID = 7710;
 
+    public static volatile boolean running;
+
     private KeepAlive() {}
+
+    /** The app is on the screen: the best moment to start what could not start in the background. */
+    public static void onAppShown() {
+        if (!running) {
+            ApplicationLoader.startPushService();
+        }
+    }
 
     /** What the "Keep-Alive Service" and "Background Connection" switches are before a person touches them. */
     public static boolean enabledByDefault(boolean serverValue) {

@@ -401,8 +401,8 @@ public class ApplicationLoader extends Application {
         if (enabled) {
             try {
                 org.telegram.zengram.KeepAlive.start(applicationContext, new Intent(applicationContext, NotificationsService.class));
-            } catch (Throwable ignore) {
-
+            } catch (Throwable e) {
+                FileLog.e(e); // Android may refuse it in the background: LaunchActivity.onResume tries again
             }
         } else {
             applicationContext.stopService(new Intent(applicationContext, NotificationsService.class));

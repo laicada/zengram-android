@@ -18,12 +18,14 @@ public class NotificationsService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        org.telegram.zengram.KeepAlive.running = true;
         org.telegram.zengram.KeepAlive.enterForeground(this);
         ApplicationLoader.postInitApplication();
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        org.telegram.zengram.KeepAlive.enterForeground(this); // every startForegroundService() call demands it
         return START_STICKY;
     }
 
@@ -34,6 +36,7 @@ public class NotificationsService extends Service {
 
     public void onDestroy() {
         super.onDestroy();
+        org.telegram.zengram.KeepAlive.running = false;
         SharedPreferences preferences = MessagesController.getGlobalNotificationsSettings();
         if (preferences.getBoolean("pushService", true)) {
             Intent intent = new Intent("org.telegram.start");
