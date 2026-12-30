@@ -396,11 +396,11 @@ public class ApplicationLoader extends Application {
         if (preferences.contains("pushService")) {
             enabled = preferences.getBoolean("pushService", true);
         } else {
-            enabled = MessagesController.getMainSettings(UserConfig.selectedAccount).getBoolean("keepAliveService", false);
+            enabled = org.telegram.zengram.KeepAlive.enabledByDefault(MessagesController.getMainSettings(UserConfig.selectedAccount).getBoolean("keepAliveService", false));
         }
         if (enabled) {
             try {
-                applicationContext.startService(new Intent(applicationContext, NotificationsService.class));
+                org.telegram.zengram.KeepAlive.start(applicationContext, new Intent(applicationContext, NotificationsService.class));
             } catch (Throwable ignore) {
 
             }

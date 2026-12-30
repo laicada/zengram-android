@@ -164,10 +164,21 @@ android {
 
         multiDexEnabled true
 
+        ndk {
+            abiFilters(*(ZENGRAM_ABIS.split(",")))
+        }
+
+        // From my.telegram.org, see docs/zengram-build.md.
+        buildConfigField "int", "ZENGRAM_API_ID", (System.getenv("ZENGRAM_API_ID") ?: "0")
+        buildConfigField "String", "ZENGRAM_API_HASH", "\"" + (System.getenv("ZENGRAM_API_HASH") ?: "") + "\""
+
         externalNativeBuild {
             cmake {
                 version '3.22.1'
                 arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                if (System.getenv('ZENGRAM_CCACHE') != null) {
+                    arguments '-DCMAKE_C_COMPILER_LAUNCHER=ccache', '-DCMAKE_CXX_COMPILER_LAUNCHER=ccache'
+                }
                 targets 'tmessages.49', 'twidget'
             }
         }
@@ -267,7 +278,10 @@ def getProps(String propName) {
         return "";
     }
 }
-apply plugin: 'com.google.gms.google-services'
+// No Firebase project yet: without google-services.json push messages stay off.
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
+}
 
 task checkVisibility {
     doFirst {

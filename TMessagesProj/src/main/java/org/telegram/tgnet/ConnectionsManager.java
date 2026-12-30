@@ -249,7 +249,7 @@ public class ConnectionsManager extends BaseController {
         if (preferences.contains("pushConnection")) {
             return preferences.getBoolean("pushConnection", true);
         } else {
-            return MessagesController.getMainSettings(UserConfig.selectedAccount).getBoolean("backgroundConnection", false);
+            return org.telegram.zengram.KeepAlive.enabledByDefault(MessagesController.getMainSettings(UserConfig.selectedAccount).getBoolean("backgroundConnection", false));
         }
     }
 

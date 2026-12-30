@@ -18,6 +18,7 @@ public class NotificationsService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        org.telegram.zengram.KeepAlive.enterForeground(this);
         ApplicationLoader.postInitApplication();
     }
 

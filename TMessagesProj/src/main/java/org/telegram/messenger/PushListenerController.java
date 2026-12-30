@@ -1858,6 +1858,10 @@ public class PushListenerController {
 
         @Override
         public boolean hasServices() {
+            return org.telegram.zengram.KeepAlive.HAS_FIREBASE && hasPlayServices();
+        }
+
+        public boolean hasPlayServices() {
             if (hasServices == null) {
                 try {
                     int resultCode = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(ApplicationLoader.applicationContext);
