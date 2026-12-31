@@ -90,6 +90,15 @@ PY
     shot "$2"
 }
 theme 'ZEN' zen
+adb pull $DATA/shared_prefs/zengram.xml zengram.xml > /dev/null
+adb shell am force-stop $P
+sed 's#</map>#<int name="zen_background" value="1" /></map>#; s#<map />#<map><int name="zen_background" value="1" /></map>#' zengram.xml > waves.xml
+adb push waves.xml /data/local/tmp/waves.xml > /dev/null
+adb shell "cat /data/local/tmp/waves.xml > $DATA/shared_prefs/zengram.xml"
+theme 'ZEN' waves
+adb push zengram.xml /data/local/tmp/waves.xml > /dev/null
+adb shell am force-stop $P
+adb shell "cat /data/local/tmp/waves.xml > $DATA/shared_prefs/zengram.xml"
 theme 'ZEN Obsidian' obsidian
 theme 'ZEN Depth' depth
 theme 'Zengram Rain' rain

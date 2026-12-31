@@ -4,6 +4,7 @@ import android.view.View;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.UItem;
@@ -21,6 +22,7 @@ import org.telegram.zengram.ZSettings;
 import org.telegram.zengram.ZText;
 import org.telegram.zengram.ZThemes;
 import org.telegram.zengram.ZUpdater;
+import org.telegram.zengram.ZWaterView;
 import org.telegram.zengram.bypass.WsRoute;
 import org.telegram.zengram.bypass.ZBypass;
 
@@ -29,7 +31,7 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 
 /** Settings > Zengram. */
-public class ZSettingsActivity extends UniversalFragment {
+public class ZSettingsActivity extends UniversalFragment implements NotificationCenter.NotificationCenterDelegate {
 
     private static final int GHOST_ALL = 1;
     private static final int GHOST_READ = 2;
@@ -110,6 +112,13 @@ public class ZSettingsActivity extends UniversalFragment {
         }
         items.add(UItem.asButton(OTHER_THEMES, ZText.get("Telegram's themes", "Темы Telegram")));
         items.add(UItem.asShadow(null));
+        if (ZThemes.isZenActive()) {
+            items.add(UItem.asHeader(ZText.get("Chat background in ZEN", "Фон чата в ZEN")));
+            items.add(UItem.asSlideView(new String[]{
+                    ZText.get("Horizon", "Горизонт"), ZText.get("Waves", "Волны"), ZText.get("Nothing", "Ничего")
+            }, ZWaterView.look(), ZWaterView::setLook));
+            items.add(UItem.asShadow(null));
+        }
 
         items.add(UItem.asHeader(ZText.get("Bypass of blocks", "Обход блокировок")));
         items.add(UItem.asCheck(BYPASS, ZText.get("Look for a way around blocks", "Искать путь в обход")).setChecked(ZBypass.isEnabled()));
@@ -128,6 +137,25 @@ public class ZSettingsActivity extends UniversalFragment {
 
         items.add(UItem.asButton(UPDATE, ZText.get("Check for updates", "Проверить обновления"), ZUpdater.version()));
         items.add(UItem.asShadow(null));
+    }
+
+    @Override
+    public boolean onFragmentCreate() {
+        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.didSetNewTheme);
+        return super.onFragmentCreate();
+    }
+
+    @Override
+    public void onFragmentDestroy() {
+        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didSetNewTheme);
+        super.onFragmentDestroy();
+    }
+
+    @Override
+    public void didReceivedNotification(int id, int account, Object... args) {
+        if (listView != null && listView.adapter != null) {
+            listView.adapter.update(true); // a theme is applied a moment after the tap and has settings of its own
+        }
     }
 
     @Override

@@ -20,7 +20,7 @@ All options are in Settings → Zengram.
 - **Rune cipher** (Experimental): messages look like runes in ordinary Telegram
   and like text in Zengram, on a phone and on a computer. A secret word for a
   chat makes it real encryption, without one it is only a disguise.
-- **Themes:** black, three ZEN themes with the horizon behind the messages, and rain, which falls behind them
+- **Themes:** black, three ZEN themes with the horizon or waves behind the messages, and rain, which falls behind them
   and has its own settings.
 - **Bypassing blocks:** when Telegram is blocked, Zengram looks for a way
   around by itself. "Check the bypass" shows which servers are available. Calls
