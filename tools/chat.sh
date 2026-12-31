@@ -63,7 +63,12 @@ tap '^yes$'
 until_said 'enter code' 90
 said
 shot code
-adb shell input text $DC$DC$DC$DC$DC
+sleep 3
+for i in 1 2 3; do adb shell input tap 540 1822; sleep 1; done # "2" on the keyboard of the app, the code is 22222
+shot digits
+for i in 1 2; do adb shell input tap 540 1822; sleep 1; done
+sleep 2
+shot sent
 until_said 'first name|"settings"|"chats"' 60
 said
 shot name
