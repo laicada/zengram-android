@@ -7,6 +7,9 @@ on:
       run:
         description: Number of the finished build (the last part of its address)
         required: true
+      check:
+        description: smoke (opens the app) or chat (test account, themes in a chat)
+        default: smoke
 
 permissions:
   contents: read
@@ -42,4 +45,4 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: bash tools/smoke.sh
+          script: bash tools/${{ inputs.check }}.sh
