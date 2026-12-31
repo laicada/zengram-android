@@ -8,15 +8,17 @@ import android.view.ViewGroup;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
+import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MessageObject;
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.Cells.ChatMessageCell;
 
 import java.util.ArrayList;
 
 /** The rain between the background of a chat and its messages. Draws only itself, nothing else is redrawn with it. */
-public final class ZRainView extends View {
+public final class ZRainView extends View implements ZBackground, NotificationCenter.NotificationCenterDelegate {
 
     /** The number of characters in the message field. */
     public interface Typed {
@@ -39,6 +41,7 @@ public final class ZRainView extends View {
     private final ZRain.Weather weather;
     private final ZRainField field = new ZRainField();
     private final ArrayList<ZRainField.Edge> edges = new ArrayList<>();
+    private final Utilities.Callback<Boolean> powerSaver = applied -> invalidate();
     private int edgesCount;
     private long ticked, typedAt, struck;
     private int typedLength = -1;
@@ -100,6 +103,25 @@ public final class ZRainView extends View {
         }
         struck = now;
         return true;
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.didSetNewTheme);
+        LiteMode.addOnPowerSaverAppliedListener(powerSaver);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didSetNewTheme);
+        LiteMode.removeOnPowerSaverAppliedListener(powerSaver);
+    }
+
+    @Override
+    public void didReceivedNotification(int id, int account, Object... args) {
+        invalidate(); // the rain starts with its theme, while the chat is open too
     }
 
     @Override

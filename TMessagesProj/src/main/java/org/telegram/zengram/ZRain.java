@@ -29,8 +29,12 @@ public final class ZRain {
         return theme != null && ZThemes.RAIN.equals(theme.name);
     }
 
+    /**
+     * Who chooses this theme wants the rain, so the switch "animated backgrounds" doesn't matter: Telegram turns it off
+     * by itself on every phone but the fastest ones. Only power saving at a low battery stops the rain.
+     */
     public static boolean falls() {
-        return isTheme() && LiteMode.isEnabled(LiteMode.FLAG_CHAT_BACKGROUND);
+        return isTheme() && !LiteMode.isPowerSaverApplied();
     }
 
     public static boolean on(String effect) {

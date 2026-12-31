@@ -341,7 +341,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
 
     /** The views that draw the wallpaper: they stay in place when the content moves. */
     public boolean isBackgroundChild(View child) {
-        return child != null && (child == backgroundView || child == giftContainer || child instanceof org.telegram.zengram.ZRainView);
+        return child != null && (child == backgroundView || child == giftContainer || child instanceof org.telegram.zengram.ZBackground);
     }
 
     /** The index right above the wallpaper's views, for content that lies on the wallpaper under everything else. */

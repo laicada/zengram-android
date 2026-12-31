@@ -40,6 +40,12 @@ public final class ZThemes {
         return current != null && name.equals(current.name);
     }
 
+    /** One of the ZEN themes is on the screen now, the automatic night one included. */
+    public static boolean isZenActive() {
+        final Theme.ThemeInfo theme = Theme.getActiveTheme();
+        return theme != null && (ZEN.equals(theme.name) || OBSIDIAN.equals(theme.name) || DEPTH.equals(theme.name));
+    }
+
     public static void select(BaseFragment fragment, String name, View from) {
         final Theme.ThemeInfo info = Theme.getTheme(name);
         if (info == null || isCurrent(name)) {

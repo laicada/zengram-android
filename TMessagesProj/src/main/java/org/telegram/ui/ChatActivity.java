@@ -848,6 +848,7 @@ public class ChatActivity extends BaseFragment implements
     public MessageObject editingMessageObject;
     private boolean paused = true;
     private org.telegram.zengram.ZRainView rainView;
+    private org.telegram.zengram.ZHorizonView horizonView;
     private boolean pausedOnLastMessage;
     private boolean wasPaused;
     boolean firstOpen = true;
@@ -7174,6 +7175,9 @@ public class ChatActivity extends BaseFragment implements
             return text == null ? 0 : text.length();
         });
         rainView.setActive(!paused);
+        horizonView = new org.telegram.zengram.ZHorizonView(context);
+        horizonView.setActive(!paused);
+        contentView.addView(horizonView, contentView.getIndexAboveBackground(), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         contentView.addView(rainView, contentView.getIndexAboveBackground(), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         contentView.addView(chatListView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
@@ -19901,7 +19905,7 @@ public class ChatActivity extends BaseFragment implements
         }
 
         private boolean isFullSizeIgnoreInsetsChild(View child) {
-            return child != null && (child == backgroundView || child == rainView
+            return child != null && (child == backgroundView || child instanceof org.telegram.zengram.ZBackground
                 || child == blurredView || child == searchViewPager
                 || child == fireworksOverlay || child == chatActivityFadeView
                 || child == messagesSearchListContainer
@@ -31855,6 +31859,7 @@ public class ChatActivity extends BaseFragment implements
         super.onResume();
         if (rainView != null) {
             rainView.setActive(true);
+            horizonView.setActive(true);
         }
         checkShowBlur(false);
         activityResumeTime = System.currentTimeMillis();
@@ -32089,6 +32094,7 @@ public class ChatActivity extends BaseFragment implements
         super.onPause();
         if (rainView != null) {
             rainView.setActive(false);
+            horizonView.setActive(false);
         }
         scrolling = false;
         if (scrimPopupWindow != null) {
@@ -48730,6 +48736,7 @@ public class ChatActivity extends BaseFragment implements
         contentView.backgroundView.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
         if (rainView != null) {
             rainView.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
+            horizonView.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
         }
     }
 
@@ -49392,6 +49399,7 @@ public class ChatActivity extends BaseFragment implements
             contentView.backgroundView.setClipBounds(clipBoundsTmp);
             if (rainView != null) {
                 rainView.setClipBounds(clipBoundsTmp);
+                horizonView.setClipBounds(clipBoundsTmp);
             }
         }
         if (chatListView != null) {

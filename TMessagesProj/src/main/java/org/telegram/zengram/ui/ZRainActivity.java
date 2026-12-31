@@ -38,11 +38,11 @@ public class ZRainActivity extends UniversalFragment {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        if (!LiteMode.isEnabled(LiteMode.FLAG_CHAT_BACKGROUND)) {
+        if (LiteMode.isPowerSaverApplied()) {
             items.add(UItem.asButton(POWER_SAVING, ZText.get("Power saving", "Энергосбережение")));
             items.add(UItem.asShadow(ZText.get(
-                    "The rain stands still: animation of chat backgrounds is off in power saving.",
-                    "Дождь не идёт: в энергосбережении выключена анимация фона чатов.")));
+                    "The rain stands still: power saving is on now.",
+                    "Дождь не идёт: сейчас включено энергосбережение.")));
         }
         items.add(UItem.asHeader(ZText.get("Strength", "Сила")));
         items.add(UItem.asSlideView(new String[]{
