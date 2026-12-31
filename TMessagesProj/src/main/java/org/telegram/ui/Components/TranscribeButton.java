@@ -1107,6 +1107,7 @@ public class TranscribeButton {
      * (messages.editMessage with transcribed), so everyone sees it and it can be quoted. Quietly: a failure shows nothing.
      */
     private static void saveLocalTranscription(MessageObject messageObject, String text, int[] words) {
+        if (!org.telegram.zengram.ZSettings.is(org.telegram.zengram.ZSettings.SHARE_TRANSCRIPTS)) return; // the text stays on this phone
         final TLRPC.Message owner = messageObject.messageOwner;
         if (TextUtils.isEmpty(text) || owner == null || owner.transcribed || !TextUtils.isEmpty(owner.message) || messageObject.scheduled || !messageObject.isVoice()) {
             return;

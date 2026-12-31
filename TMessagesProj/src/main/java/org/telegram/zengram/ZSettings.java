@@ -17,6 +17,8 @@ public final class ZSettings {
     public static final String KEEP_DELETED = "keep_deleted";
     public static final String KEEP_EDITS = "keep_edits";
     public static final String RUNES = "runes";
+    /** Off: a voice message recognized on the phone isn't saved in the chat for everyone, as Telegram does. */
+    public static final String SHARE_TRANSCRIPTS = "share_transcripts";
 
     private static volatile SharedPreferences preferences;
 

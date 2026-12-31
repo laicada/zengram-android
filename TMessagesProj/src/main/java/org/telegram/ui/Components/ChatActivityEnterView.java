@@ -9182,7 +9182,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     private boolean shownAiButton;
     private void showAiButton(boolean show_) {
-        final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()) // [DICTATION] the styles island replaces it
+        final boolean show = (show_ || richDraftActive) && !org.telegram.zengram.ZClean.ai() && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()) // [DICTATION] the styles island replaces it
             && !isAgentModelBarShown(); // [AGENT-MODEL] the text goes over the whole field
 
         if (shownAiButton == show) return;

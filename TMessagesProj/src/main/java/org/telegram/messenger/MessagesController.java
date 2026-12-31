@@ -575,13 +575,13 @@ public class MessagesController extends BaseController implements NotificationCe
     public int transcribeButtonPressed;
 
     public boolean starsPurchaseAvailable() {
-        return !config.starsLocked.get();
+        return !config.starsLocked.get() && !org.telegram.zengram.ZClean.offers();
     }
     public boolean premiumFeaturesBlocked() {
-        return config.premiumLocked.get() && !getUserConfig().isPremium();
+        return (config.premiumLocked.get() || org.telegram.zengram.ZClean.offers()) && !getUserConfig().isPremium();
     }
     public boolean premiumPurchaseBlocked() {
-        return config.premiumLocked.get();
+        return config.premiumLocked.get() || org.telegram.zengram.ZClean.offers();
     }
 
 
@@ -20067,6 +20067,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public SponsoredMessagesInfo getSponsoredMessages(long dialogId) {
+        if (org.telegram.zengram.ZClean.ads()) return null;
         SponsoredMessagesInfo info = sponsoredMessages.get(dialogId);
         if (info != null && (info.loading || Math.abs(SystemClock.elapsedRealtime() - info.loadTime) <= 5 * 60 * 1000)) {
             return info;
@@ -22202,6 +22203,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean storiesEnabled() {
+        if (org.telegram.zengram.ZClean.stories()) return false;
         switch (storiesPosting) {
             case "premium":
                 return getUserConfig().isPremium();
@@ -22232,6 +22234,7 @@ public class MessagesController extends BaseController implements NotificationCe
 
     /** The news_feed app config: the News main tab offered to this user (else Contacts, and the optional Calls tab, as before it). */
     public boolean newsFeedAllowed() {
+        if (org.telegram.zengram.ZClean.news()) return false;
         final String v = config.newsFeed.get();
         if (v == null) return false;
         switch (v) {
@@ -22325,6 +22328,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public ChannelRecommendations getChannelRecommendations(long dialogId) {
+        if (dialogId != 0 && org.telegram.zengram.ZClean.similar()) return null;
         if (cachedChannelRecommendations == null) {
             cachedChannelRecommendations = new HashMap<>();
         }

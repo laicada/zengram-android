@@ -10,7 +10,10 @@ import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
+import org.telegram.ui.Dictation.SpeechSettingsActivity;
+import org.telegram.ui.LanguageSelectActivity;
 import org.telegram.ui.ThemeActivity;
+import org.telegram.zengram.ZClean;
 import org.telegram.zengram.ZGhost;
 import org.telegram.zengram.ZHiddenChats;
 import org.telegram.zengram.ZHistory;
@@ -38,6 +41,9 @@ public class ZSettingsActivity extends UniversalFragment {
     private static final int KEEP_EDITS = 11;
     private static final int CLEAR_HISTORY = 12;
     private static final int HIDDEN_CHATS = 20;
+    private static final int CLEAN = 21;
+    private static final int TRANSLATION = 22;
+    private static final int VOICE = 23;
     private static final int BYPASS = 30;
     private static final int BYPASS_DOMAINS = 31;
     private static final int BYPASS_CHECK = 32;
@@ -82,7 +88,16 @@ public class ZSettingsActivity extends UniversalFragment {
 
         final int hidden = ZHiddenChats.list(currentAccount).size();
         items.add(UItem.asButton(HIDDEN_CHATS, ZText.get("Hidden chats", "Скрытые чаты"), hidden == 0 ? "" : String.valueOf(hidden)));
+        final int cleaned = ZClean.count();
+        items.add(UItem.asButton(CLEAN, ZText.get("Clean Telegram", "Чистый Telegram"), cleaned == 0 ? "" : ZText.get("hidden: ", "скрыто: ") + cleaned));
         items.add(UItem.asShadow(null));
+
+        items.add(UItem.asHeader(ZText.get("Translation and voice", "Перевод и голос")));
+        items.add(UItem.asButton(TRANSLATION, ZText.get("Translation of messages", "Перевод сообщений")));
+        items.add(UItem.asButton(VOICE, ZText.get("Voice to text", "Голосовые в текст")));
+        items.add(UItem.asShadow(ZText.get(
+                "A bar with a button appears above a chat in another language. Voice messages are recognized on this phone and go nowhere: press \"→A\" next to one. The first time the phone downloads a language.",
+                "Над чатом на чужом языке появляется кнопка перевода. Голосовые распознаются на самом телефоне и никуда не уходят: нажмите «→A» рядом с сообщением. В первый раз телефон скачает язык.")));
 
         items.add(UItem.asHeader(ZText.get("Theme", "Тема")));
         for (int i = 0; i < ZThemes.NAMES.length; i++) {
@@ -108,6 +123,14 @@ public class ZSettingsActivity extends UniversalFragment {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        if (listView != null && listView.adapter != null) {
+            listView.adapter.update(false); // the counters of the inner pages
+        }
+    }
+
+    @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
             case GHOST_ALL:
@@ -126,6 +149,9 @@ public class ZSettingsActivity extends UniversalFragment {
             case RUNES: toggle(ZSettings.RUNES); break;
             case CLEAR_HISTORY: askClear(); return;
             case HIDDEN_CHATS: presentFragment(new ZHiddenChatsActivity()); return;
+            case CLEAN: presentFragment(new ZCleanActivity()); return;
+            case TRANSLATION: presentFragment(new LanguageSelectActivity()); return;
+            case VOICE: presentFragment(new SpeechSettingsActivity()); return;
             case BYPASS: ZBypass.setEnabled(!ZBypass.isEnabled()); break;
             case BYPASS_DOMAINS: askDomains(); return;
             case BYPASS_CHECK: checkBypass(); break;

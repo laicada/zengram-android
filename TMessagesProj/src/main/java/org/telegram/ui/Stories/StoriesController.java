@@ -249,6 +249,7 @@ public class StoriesController {
     }
 
     public boolean hasStories(long dialogId) {
+        if (org.telegram.zengram.ZClean.stories()) return false;
         if (dialogId == 0) {
             return false;
         }
@@ -282,6 +283,7 @@ public class StoriesController {
     }
 
     public boolean hasStories() {
+        if (org.telegram.zengram.ZClean.stories()) return false;
         return (dialogListStories != null && dialogListStories.size() > 0) || hasSelfStories();
     }
 
@@ -721,6 +723,7 @@ public class StoriesController {
     }
 
     public ArrayList<TLGen_PeerStories> getDialogListStories() {
+        if (org.telegram.zengram.ZClean.stories()) return new ArrayList<>();
         return dialogListStories;
     }
 
@@ -1116,6 +1119,7 @@ public class StoriesController {
     }
 
     public boolean hasSelfStories() {
+        if (org.telegram.zengram.ZClean.stories()) return false;
         long clientUserId = UserConfig.getInstance(currentAccount).clientUserId;
         TLGen_PeerStories storyItem = allStoriesMap.get(clientUserId);
         if (storyItem != null && !storyItem.stories.isEmpty()) {
@@ -1382,6 +1386,7 @@ public class StoriesController {
     }
 
     public boolean hasUnreadStories(long dialogId) {
+        if (org.telegram.zengram.ZClean.stories()) return false;
         TLGen_PeerStories userStories = allStoriesMap.get(dialogId);
         if (userStories == null) {
             userStories = getStoriesFromFullPeer(dialogId);
@@ -1408,6 +1413,7 @@ public class StoriesController {
     }
 
     public int hasUnreadStoriesLive(long dialogId) {
+        if (org.telegram.zengram.ZClean.stories()) return 0;
         TLGen_PeerStories userStories = allStoriesMap.get(dialogId);
         if (userStories == null) {
             userStories = getStoriesFromFullPeer(dialogId);
@@ -1434,6 +1440,7 @@ public class StoriesController {
     }
 
     public boolean hasLiveStory(long dialogId) {
+        if (org.telegram.zengram.ZClean.stories()) return false;
         TLGen_PeerStories userStories = allStoriesMap.get(dialogId);
         if (userStories == null) {
             userStories = getStoriesFromFullPeer(dialogId);
@@ -1455,6 +1462,7 @@ public class StoriesController {
     }
 
     public int getUnreadState(long dialogId, int storyId) {
+        if (org.telegram.zengram.ZClean.stories()) return STATE_READ;
         if (dialogId == 0) {
             return STATE_READ;
         }
@@ -1723,6 +1731,7 @@ public class StoriesController {
     }
 
     public ArrayList<TLGen_PeerStories> getHiddenList() {
+        if (org.telegram.zengram.ZClean.stories()) return new ArrayList<>();
         return hiddenListStories;
     }
 
@@ -1794,6 +1803,7 @@ public class StoriesController {
     }
 
     public boolean hasHiddenStories() {
+        if (org.telegram.zengram.ZClean.stories()) return false;
         return !hiddenListStories.isEmpty();
     }
 

@@ -91,14 +91,14 @@ public class TranslateController extends BaseController {
     }
 
     public boolean isFeatureAvailable() {
-        return isChatTranslateEnabled() && UserConfig.getInstance(currentAccount).isPremium();
+        return isChatTranslateEnabled(); // Zengram: without Premium chats are translated by Google
     }
 
     public boolean isFeatureAvailable(long dialogId) {
         if (!isChatTranslateEnabled()) {
             return false;
         }
-        return hasDialogAccess(dialogId);
+        return !DialogObject.isEncryptedDialog(dialogId) && hasDialogAccess(dialogId);
     }
 
     /**
@@ -106,6 +106,11 @@ public class TranslateController extends BaseController {
      * from News translated (feed_translations_neighbors_nopremium).
      */
     public boolean hasDialogAccess(long dialogId) {
+        return true;
+    }
+
+    /** Whether Telegram translates the chat itself. Zengram asks Google for the others. */
+    public boolean hasServerAccess(long dialogId) {
         if (getUserConfig().isPremium()) return true;
         final TLGen_Chat chat = getMessagesController().getChat(-dialogId);
         if (chat != null && chat.autotranslation) return true;
@@ -130,7 +135,7 @@ public class TranslateController extends BaseController {
             return false;
         }
         if (contextTranslateEnabled == null) {
-            contextTranslateEnabled = messagesController.getMainSettings().getBoolean("translate_button", MessagesController.getGlobalMainSettings().getBoolean("translate_button", false));
+            contextTranslateEnabled = messagesController.getMainSettings().getBoolean("translate_button", MessagesController.getGlobalMainSettings().getBoolean("translate_button", true));
         }
         return contextTranslateEnabled;
     }
@@ -148,6 +153,7 @@ public class TranslateController extends BaseController {
             messageObject != null &&
             messageObject.messageOwner != null &&
             messageObject.messageOwner.summary_from_language != null &&
+            !org.telegram.zengram.ZClean.ai() &&
             !messageObject.isOutOwner() &&
             !messageObject.isRestrictedMessage &&
             !messageObject.isSponsored() &&
@@ -175,6 +181,7 @@ public class TranslateController extends BaseController {
             !messageObject.isRestrictedMessage &&
             !messageObject.isSponsored() &&
             !(MessageObject.getMedia(messageObject) instanceof TLRPC.TL_messageMediaWidget) &&
+            !org.telegram.zengram.ZRunes.isRunes(messageObject.messageOwner) &&
             (
                 messageObject.type == MessageObject.TYPE_TEXT ||
                 messageObject.type == MessageObject.TYPE_VIDEO ||
@@ -744,6 +751,9 @@ public class TranslateController extends BaseController {
 
         if (onScreen && isTranslatingDialog(dialogId)) {
             final MessageObject finalMessageObject = messageObject;
+            if (!hasServerAccess(dialogId) && (finalMessageObject.type == MessageObject.TYPE_ARTICLE || MessageObject.getMedia(finalMessageObject) instanceof TLRPC.TL_messageMediaPoll)) {
+                return; // only the server translates polls and articles
+            }
             if (finalMessageObject.type == MessageObject.TYPE_ARTICLE) {
                 if (finalMessageObject.messageOwner.translatedRichMessage == null || !language.equals(finalMessageObject.messageOwner.translatedToLanguage)) {
                     NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.messageTranslating, finalMessageObject);
@@ -1219,6 +1229,25 @@ public class TranslateController extends BaseController {
                             pendingTranslations.remove(dialogId);
                         }
                     }
+                }
+
+                if (!hasServerAccess(dialogId)) {
+                    org.telegram.zengram.ZTranslate.translate(pendingTranslation1.messageTexts, pendingTranslation1.language, (index, result) -> {
+                        final int id = pendingTranslation1.messageIds.get(index);
+                        synchronized (TranslateController.this) {
+                            loadingTranslations.remove(id);
+                        }
+                        pendingTranslation1.callbacks.get(index).run(isTranscription, id, result, pendingTranslation1.language);
+                    }, rateLimit -> {
+                        synchronized (TranslateController.this) {
+                            loadingTranslations.removeAll(pendingTranslation1.messageIds);
+                        }
+                        if (isTranslatingDialog(dialogId)) {
+                            toggleTranslatingDialog(dialogId, false);
+                            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.showBulletin, Bulletin.TYPE_ERROR, getString(rateLimit ? R.string.TranslationFailedAlert1 : R.string.TranslationFailedAlert2));
+                        }
+                    });
+                    return;
                 }
 
                 final String method = getMessagesController().config.translationsAutoEnabled.get();

@@ -721,10 +721,7 @@ public class MessageObject {
     }
 
     public boolean shouldDrawReactions() {
-        if (isRepostPreview) {
-            return false;
-        }
-        return true;
+        return !isRepostPreview && !org.telegram.zengram.ZClean.reactions();
     }
 
     public boolean shouldDrawReactionsInLayout() {
@@ -6901,7 +6898,7 @@ public class MessageObject {
         isRoundVideoCached = 0;
         if (isSponsored()) {
             type = TYPE_TEXT;
-        } else if (channelJoined) {
+        } else if (channelJoined && !org.telegram.zengram.ZClean.similar()) {
             contentType = ChatItemType.MESSAGE;
             type = TYPE_JOINED_CHANNEL;
             channelJoinedExpanded = MessagesController.getInstance(currentAccount).getMainSettings().getBoolean("c" + getDialogId() + "_rec", true);
@@ -10678,6 +10675,7 @@ public class MessageObject {
     }
 
     public boolean canSetReaction() {
+        if (org.telegram.zengram.ZClean.reactions()) return false;
         if (isEphemeral()) {
             return false;
         }
@@ -14135,8 +14133,15 @@ public class MessageObject {
     }
 
     public CharSequence getMessageTextToTranslate(GroupedMessages groupedMessages, int[] messageIdToTranslate) {
-        if (translated || isRestrictedMessage) {
+        if (translated || isRestrictedMessage || org.telegram.zengram.ZRunes.isRunes(messageOwner)) {
             return null;
+        }
+        if (groupedMessages != null) {
+            for (MessageObject message : groupedMessages.messages) {
+                if (org.telegram.zengram.ZRunes.isRunes(message.messageOwner)) {
+                    return null; // the text of runes isn't sent to translators
+                }
+            }
         }
         if (summarized) {
             return messageText;

@@ -115,7 +115,7 @@ public class NewsAds {
 
         /** Asks for more ads, unless some wait, a request runs or the server had none this session. */
         public void load(int classGuid, Runnable onLoaded) {
-            if (loading || exhausted || !pending.isEmpty()) return;
+            if (loading || exhausted || !pending.isEmpty() || org.telegram.zengram.ZClean.ads()) return;
             loading = true;
             TLMethod_feed_getSponsoredMessages req = new TLMethod_feed_getSponsoredMessages();
             req.for_you = forYou;
