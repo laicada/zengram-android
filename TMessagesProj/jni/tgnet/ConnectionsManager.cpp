@@ -1814,6 +1814,12 @@ void ConnectionsManager::setNetworkAvailable(bool value, int32_t type, bool slow
     });
 }
 
+void ConnectionsManager::applyBypass() {
+    scheduleTask([&] {
+        engineApplyAddresses(DEFAULT_DATACENTER_ID);
+    });
+}
+
 void ConnectionsManager::setIpStrategy(uint8_t value) {
     scheduleTask([&, value] {
         bool changed = ipStrategy != value;

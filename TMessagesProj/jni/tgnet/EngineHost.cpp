@@ -80,7 +80,9 @@ EngineHost::EngineHost() {
     // 0: the engine's own count of reactor threads (main sessions on the first, workers spread over the others).
     mtEngine = mt_engine_create(0, this, onEvent, onLog);
     if (mtEngine != nullptr) {
-        ZengramBypass::engineCreated(mtEngine);
+        ZengramBypass::engineCreated([](int32_t instanceNum) {
+            ConnectionsManager::getInstance(instanceNum).applyBypass();
+        });
     }
 }
 
@@ -89,7 +91,7 @@ uint64_t EngineHost::createSession(int32_t instanceNum, const MTSessionSetup &se
     uint64_t session = mt_session_create(mtEngine, &setup);
     if (session != 0) {
         owners[session] = instanceNum;
-        ZengramBypass::sessionCreated(session, setup.datacenter_id, setup.obfuscation_dc_id, setup.proxy.kind != MTProxyKindNone && setup.role == MTSessionRoleWorker && setup.keep_connected && !setup.generate_key);
+        ZengramBypass::sessionCreated(instanceNum);
     }
     return session;
 }
@@ -99,7 +101,6 @@ void EngineHost::destroySession(uint64_t session) {
         std::lock_guard<std::recursive_mutex> lock(mutex);
         owners.erase(session);
     }
-    ZengramBypass::sessionDestroyed(session);
     mt_session_destroy(mtEngine, session);
 }
 
@@ -127,7 +128,6 @@ void EngineHost::onEvent(void *context, MTSessionHandle session, const MTEvent *
     auto host = (EngineHost *) context;
     if (event->kind == MTEventKindRouteMemoryChanged) {
         if (event->payload != nullptr) {
-            ZengramBypass::routeMemoryChanged(mt_buffer_data(event->payload), mt_buffer_length(event->payload));
             mt_buffer_free(event->payload);
         }
         return;

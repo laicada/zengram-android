@@ -19,6 +19,7 @@
 #include <openssl/sha.h>
 #include "ConnectionsManager.h"
 #include "EngineHost.h"
+#include "ZengramBypass.h"
 #include "Datacenter.h"
 #include "Request.h"
 #include "ByteArray.h"
@@ -107,6 +108,7 @@ struct EngineSetupStorage {
     MTEnvironment environment{};
     NativeByteBuffer *params = nullptr;
     std::vector<std::string> environmentStrings;
+    bool proxyCheck = false;
 
     ~EngineSetupStorage() {
         if (params != nullptr) {
@@ -211,6 +213,17 @@ void ConnectionsManager::engineCollectAddresses(Datacenter *datacenter, bool med
                 std::rotate(storage.addresses.begin(), storage.addresses.begin() + index, storage.addresses.begin() + index + 1);
                 break;
             }
+        }
+    }
+    if (!testBackend && !viaProxy && !storage.proxyCheck && !storage.addresses.empty()) {
+        // Zengram: the connection goes through a port on the phone, from there by the fastest way around blocks.
+        MTAddress &first = storage.addresses.front();
+        int32_t port = ZengramBypass::localPort((int32_t) datacenter->getDatacenterId(), media, std::string(first.host.data, first.host.length), first.port);
+        if (port != 0) {
+            MTAddress local{};
+            local.host = storage.keep("127.0.0.1");
+            local.port = (uint16_t) port;
+            storage.addresses.assign(1, local);
         }
     }
     if (LOGS_ENABLED) {
@@ -892,6 +905,7 @@ void ConnectionsManager::engineCheckProxy(ProxyCheckInfo *proxyCheckInfo) {
         return;
     }
     EngineSetupStorage storage;
+    storage.proxyCheck = true;
     engineCollectAddresses(datacenter, false, ConnectionTypeGeneric, storage);
     if (storage.addresses.empty()) {
         info->onRequestTime(-1);

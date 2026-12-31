@@ -797,6 +797,7 @@ public class ConnectionsManager extends BaseController {
             if (BuildVars.LOGS_ENABLED) {
                 FileLog.d("reset app pause time");
             }
+            org.telegram.zengram.bypass.ZBypass.warm();
             if (lastPauseTime != 0 && System.currentTimeMillis() - lastPauseTime > 5000) {
                 getContactsController().checkContacts();
             }

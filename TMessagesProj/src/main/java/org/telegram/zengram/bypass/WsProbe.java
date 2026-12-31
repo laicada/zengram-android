@@ -2,7 +2,6 @@ package org.telegram.zengram.bypass;
 
 import java.io.DataInputStream;
 import java.io.IOException;
-import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.nio.ByteBuffer;
@@ -19,42 +18,23 @@ public final class WsProbe {
 
     private static final int REQ_PQ_MULTI = 0xbe7e8ef1;
     private static final int RES_PQ = 0x05162463;
-    private static final int TIMEOUT = 8000;
+    private static final int TIMEOUT = 5000;
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private WsProbe() {}
 
-    /** Milliseconds to the answer, from the start. */
-    public static int regular(int dc) throws WsDial.Failure {
-        long started = System.nanoTime();
-        Socket socket = new Socket();
-        String step = "silent";
-        try {
-            socket.connect(new InetSocketAddress(WsRoute.datacenterAddress(dc), 443), TIMEOUT);
-            socket.setTcpNoDelay(true);
-            exchange(socket, dc, false);
-            return (int) ((System.nanoTime() - started) / 1_000_000);
-        } catch (WsDial.Failure e) {
-            throw e;
-        } catch (SocketTimeoutException e) {
-            throw new WsDial.Failure(step);
-        } catch (Exception e) {
-            throw new WsDial.Failure("refused");
-        } finally {
-            WsDial.closeQuietly(socket);
-        }
-    }
-
-    public static int route(WsRoute route, int dc, boolean media) throws WsDial.Failure {
+    /** Two times: of connecting and to the answer, both from the start. */
+    public static int[] route(WsRoute route, int dc, boolean media) throws WsDial.Failure {
         long started = System.nanoTime();
         Socket socket = new WsDial().connect(route);
+        int connected = (int) ((System.nanoTime() - started) / 1_000_000);
         try {
-            exchange(socket, media ? -dc : dc, true);
-            return (int) ((System.nanoTime() - started) / 1_000_000);
+            exchange(socket, media ? -dc : dc, !route.raw);
+            return new int[]{connected, (int) ((System.nanoTime() - started) / 1_000_000)};
         } catch (WsDial.Failure e) {
             throw e;
         } catch (SocketTimeoutException e) {
-            throw new WsDial.Failure("dc-silent");
+            throw new WsDial.Failure(route.raw ? "silent" : "dc-silent");
         } catch (Exception e) {
             throw new WsDial.Failure("closed");
         } finally {

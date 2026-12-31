@@ -3,7 +3,6 @@ package org.telegram.zengram.ui;
 import android.view.View;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -22,7 +21,6 @@ import org.telegram.zengram.ZSettings;
 import org.telegram.zengram.ZText;
 import org.telegram.zengram.ZThemes;
 import org.telegram.zengram.ZUpdater;
-import org.telegram.zengram.bypass.WsProbe;
 import org.telegram.zengram.bypass.WsRoute;
 import org.telegram.zengram.bypass.ZBypass;
 
@@ -126,7 +124,7 @@ public class ZSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(ZText.get(
                 "The lock and the secret word appear in the menu of a chat. In ordinary Telegram such messages look like runes, in Zengram on a phone or a computer like usual text. Without a secret word this is only a disguise.",
                 "В меню чата появятся замок и секретное слово. В обычном Telegram такие сообщения выглядят рунами, а в Zengram на телефоне и компьютере обычным текстом. Без секретного слова это только маскировка.")));
-        items.add(UItem.asShadow("Zengram " + BuildVars.BUILD_VERSION_STRING));
+        items.add(UItem.asShadow("Zengram " + ZUpdater.version()));
 
         items.add(UItem.asButton(UPDATE, ZText.get("Check for updates", "Проверить обновления"), ZUpdater.version()));
         items.add(UItem.asShadow(null));
@@ -239,7 +237,7 @@ public class ZSettingsActivity extends UniversalFragment {
                 left.await();
             } catch (InterruptedException ignore) {
             }
-            final StringBuilder text = new StringBuilder("Zengram Android ").append(BuildVars.BUILD_VERSION_STRING);
+            final StringBuilder text = new StringBuilder("Zengram Android ").append(ZUpdater.version());
             for (String line : lines) {
                 text.append('\n').append(line);
             }
@@ -255,22 +253,21 @@ public class ZSettingsActivity extends UniversalFragment {
     }
 
     private static String checkServer(int dc) {
-        final StringBuilder line = new StringBuilder("DC").append(dc).append(": tcp ");
-        try {
-            line.append(WsProbe.regular(dc)).append(" ms");
-        } catch (Exception e) {
-            line.append(e.getMessage());
-        }
+        final StringBuilder line = new StringBuilder("DC").append(dc).append(':');
         final List<WsRoute> routes = ZBypass.routes(dc, false);
         for (WsRoute route : routes) {
-            line.append(", ").append(route.id).append(' ');
+            line.append(route == routes.get(0) ? " " : ", ").append(route.id).append(' ');
             try {
-                line.append(WsProbe.route(route, dc, false)).append(" ms");
+                line.append(ZBypass.probe(route, dc, false)).append(" ms");
             } catch (Exception e) {
                 line.append(e.getMessage());
             }
+            final int speed = ZBypass.speed(route, dc);
+            if (speed > 0) {
+                line.append(' ').append(speed).append(" KB/s");
+            }
         }
-        return line.toString();
+        return line.append(", first ").append(ZBypass.firstRoute(dc)).toString();
     }
 
     @Override

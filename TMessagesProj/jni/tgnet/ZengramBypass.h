@@ -3,19 +3,19 @@
 
 #include <jni.h>
 #include <cstdint>
-#include "mtproto_engine/mtproto_engine.h"
+#include <string>
 
-// Going around blocks of Telegram: lets the engine leave a silent TCP for a WebSocket and gives it streams made in
-// Java (org.telegram.zengram.bypass.ZBypass). Its own web endpoints are not used: they have one address each, and
-// those are blocked in many networks.
+// Going around blocks of Telegram: the engine connects to a port on the phone, and Java
+// (org.telegram.zengram.bypass.ZBypass) carries the connection to the datacenter by the fastest way. The engine's own
+// WebSocket isn't used: it waits for a silent TCP before every connection.
 namespace ZengramBypass {
 
 bool registerNatives(JavaVM *vm, JNIEnv *env);
-// Right after the engine is made, before any session.
-void engineCreated(MTEngine *engine);
-void sessionCreated(uint64_t session, int32_t datacenterId, int32_t obfuscationDcId, bool proxyCheck);
-void sessionDestroyed(uint64_t session);
-void routeMemoryChanged(const uint8_t *data, size_t length);
+// `changed` is called for every account that has sessions when the bypass is turned on or off.
+void engineCreated(void (*changed)(int32_t instanceNum));
+void sessionCreated(int32_t instanceNum);
+// The port that carries connections to this address of the datacenter, 0 when it should be connected to directly.
+int32_t localPort(int32_t datacenterId, bool media, const std::string &address, int32_t port);
 
 }
 

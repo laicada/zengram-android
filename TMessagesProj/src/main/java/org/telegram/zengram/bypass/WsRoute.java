@@ -3,6 +3,7 @@ package org.telegram.zengram.bypass;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * One way to a datacenter through a WebSocket. The ways and their names are the same as in Zengram for
@@ -21,6 +22,8 @@ public final class WsRoute {
     public final String host;
     public final String path;
     public final boolean tls;
+    /** The usual connection, without a WebSocket. */
+    public final boolean raw;
 
     private WsRoute(String id, String address, int port, String host, String path, boolean tls) {
         this.id = id;
@@ -29,10 +32,22 @@ public final class WsRoute {
         this.host = host;
         this.path = path;
         this.tls = tls;
+        this.raw = path == null;
+    }
+
+    public static final String TCP = "tcp";
+
+    public static WsRoute tcp(String address, int port) {
+        return new WsRoute(TCP, address, port, null, null, false);
     }
 
     public boolean isDirect() {
         return id.startsWith("direct");
+    }
+
+    /** Leads to the same place: most ways are common for messages and media. */
+    boolean isSame(WsRoute other) {
+        return port == other.port && address.equals(other.address) && Objects.equals(host, other.host) && Objects.equals(path, other.path);
     }
 
     public boolean isWorker() {

@@ -13,6 +13,7 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.security.cert.X509Certificate;
 import java.util.Locale;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocket;
@@ -35,11 +36,15 @@ public final class WsDial {
     private static final String ACCEPT_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
     private static final String BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     private static final String USER_AGENT = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36";
-    private static final int CONNECT_TIMEOUT = 5000;
+    // Some networks drop a part of new connections without an answer, the next try passes.
+    private static final int CONNECT_TIMEOUT = 2500;
+    private static final int MAX_DIALS = 2;
     private static final int STEP_TIMEOUT = 6000;
+    private static final int NAMES_LIVE = 10 * 60 * 1000;
     private static final int MAX_HEAD = 16 * 1024;
     private static final SecureRandom RANDOM = new SecureRandom();
 
+    private static final ConcurrentHashMap<String, Name> names = new ConcurrentHashMap<>();
     private static SSLContext context;
 
     private volatile Socket socket;
@@ -49,12 +54,10 @@ public final class WsDial {
     public Socket connect(WsRoute route) throws Failure {
         String step = "silent";
         try {
-            InetAddress address = InetAddress.getByName(route.address);
-            Socket plain = new Socket();
-            keep(plain);
-            plain.setTcpNoDelay(true);
-            plain.setKeepAlive(true);
-            plain.connect(new InetSocketAddress(address, route.port), CONNECT_TIMEOUT);
+            Socket plain = dial(route);
+            if (route.raw) {
+                return plain;
+            }
             plain.setSoTimeout(STEP_TIMEOUT);
             Socket ready = plain;
             if (route.tls) {
@@ -81,6 +84,69 @@ public final class WsDial {
             close();
             throw new Failure(step.equals("tls-silent") ? "tls" : step.equals("silent") ? "refused" : "closed");
         }
+    }
+
+    private Socket dial(WsRoute route) throws IOException {
+        for (int i = 1; ; i++) {
+            InetAddress address = resolve(route.address);
+            Socket plain = new Socket();
+            keep(plain);
+            plain.setTcpNoDelay(true);
+            plain.setKeepAlive(true);
+            try {
+                plain.connect(new InetSocketAddress(address, route.port), CONNECT_TIMEOUT);
+                return plain;
+            } catch (IOException e) {
+                closeQuietly(plain);
+                skip(route.address, address);
+                if (i >= MAX_DIALS || route.raw || closed) {
+                    throw e;
+                }
+            }
+        }
+    }
+
+    private static final class Name {
+        final InetAddress[] addresses;
+        final long at = System.nanoTime();
+        volatile int next;
+
+        Name(InetAddress[] addresses) {
+            this.addresses = addresses;
+        }
+
+        InetAddress current() {
+            return addresses[next % addresses.length];
+        }
+    }
+
+    // Looking a name up takes a round trip more, and in some networks fails now and then.
+    private static InetAddress resolve(String host) throws UnknownHostException {
+        Name known = names.get(host);
+        if (known != null && System.nanoTime() - known.at < NAMES_LIVE * 1_000_000L) {
+            return known.current();
+        }
+        try {
+            Name found = new Name(InetAddress.getAllByName(host));
+            names.put(host, found);
+            return found.current();
+        } catch (UnknownHostException e) {
+            if (known != null) {
+                return known.current();
+            }
+            throw e;
+        }
+    }
+
+    private static void skip(String host, InetAddress address) {
+        Name known = names.get(host);
+        if (known != null && known.current().equals(address)) {
+            known.next++;
+        }
+    }
+
+    static void forgetNames() {
+        names.clear();
     }
 
     public void close() {
