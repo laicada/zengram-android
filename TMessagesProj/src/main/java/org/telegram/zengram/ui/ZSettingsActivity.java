@@ -12,6 +12,7 @@ import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
 import org.telegram.ui.Dictation.SpeechSettingsActivity;
 import org.telegram.ui.LanguageSelectActivity;
+import org.telegram.ui.LaunchActivity;
 import org.telegram.ui.ThemeActivity;
 import org.telegram.zengram.ZClean;
 import org.telegram.zengram.ZGhost;
@@ -20,6 +21,7 @@ import org.telegram.zengram.ZHistory;
 import org.telegram.zengram.ZSettings;
 import org.telegram.zengram.ZText;
 import org.telegram.zengram.ZThemes;
+import org.telegram.zengram.ZUpdater;
 import org.telegram.zengram.bypass.WsProbe;
 import org.telegram.zengram.bypass.WsRoute;
 import org.telegram.zengram.bypass.ZBypass;
@@ -51,6 +53,7 @@ public class ZSettingsActivity extends UniversalFragment {
     private static final int OTHER_THEMES = 50;
     private static final int THEMES = 51;
     private static final int RAIN = 60;
+    private static final int UPDATE = 70;
 
     private boolean checking;
 
@@ -124,6 +127,9 @@ public class ZSettingsActivity extends UniversalFragment {
                 "The lock and the secret word appear in the menu of a chat. In ordinary Telegram such messages look like runes, in Zengram on a phone or a computer like usual text. Without a secret word this is only a disguise.",
                 "В меню чата появятся замок и секретное слово. В обычном Telegram такие сообщения выглядят рунами, а в Zengram на телефоне и компьютере обычным текстом. Без секретного слова это только маскировка.")));
         items.add(UItem.asShadow("Zengram " + BuildVars.BUILD_VERSION_STRING));
+
+        items.add(UItem.asButton(UPDATE, ZText.get("Check for updates", "Проверить обновления"), ZUpdater.version()));
+        items.add(UItem.asShadow(null));
     }
 
     @Override
@@ -153,6 +159,11 @@ public class ZSettingsActivity extends UniversalFragment {
             case RUNES: toggle(ZSettings.RUNES); break;
             case CLEAR_HISTORY: askClear(); return;
             case HIDDEN_CHATS: presentFragment(new ZHiddenChatsActivity()); return;
+            case UPDATE:
+                if (getParentActivity() instanceof LaunchActivity) {
+                    ((LaunchActivity) getParentActivity()).checkAppUpdate(true, null);
+                }
+                return;
             case RAIN: presentFragment(new ZRainActivity()); return;
             case CLEAN: presentFragment(new ZCleanActivity()); return;
             case TRANSLATION: presentFragment(new LanguageSelectActivity()); return;

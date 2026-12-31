@@ -22,3 +22,7 @@ versions of Telegram are easy to merge.
 Push messages need a Firebase project: put its `google-services.json` in
 `TMessagesProj` and `TMessagesProj_AppStandalone` and set
 `KeepAlive.HAS_FIREBASE`. Until then a foreground service keeps the connection.
+
+A release: write `docs/releases/<version>.md`, run "Release draft" with the
+number of the finished build, look at the draft and publish it. The file must be
+called `Zengram-android.apk`: the site and the app link to it.

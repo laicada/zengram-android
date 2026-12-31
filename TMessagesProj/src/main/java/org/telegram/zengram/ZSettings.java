@@ -20,6 +20,8 @@ public final class ZSettings {
     /** Off: a voice message recognized on the phone isn't saved in the chat for everyone, as Telegram does. */
     public static final String SHARE_TRANSCRIPTS = "share_transcripts";
 
+    public static final boolean UPDATES_FROM_GITHUB = true;
+
     private static volatile SharedPreferences preferences;
 
     private ZSettings() {}

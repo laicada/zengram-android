@@ -6255,6 +6255,21 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     private boolean firstAppUpdateCheck = true;
     public void checkAppUpdate(boolean force, Browser.Progress progress) {
+        if (org.telegram.zengram.ZSettings.UPDATES_FROM_GITHUB) { // Telegram would offer its own app
+            if (progress != null) {
+                progress.init();
+            }
+            org.telegram.zengram.ZUpdater.check(this, force, (isNew, error) -> {
+                if (progress != null) {
+                    progress.end();
+                }
+                final BaseFragment fragment = getLastFragment();
+                if (force && fragment != null && (!isNew || error != null)) {
+                    BulletinFactory.of(fragment).createSimpleBulletin(R.raw.chats_infotip, error != null ? error : LocaleController.getString(R.string.YourVersionIsLatest)).show();
+                }
+            });
+            return;
+        }
         if (!ApplicationLoader.isStandaloneBuild() && !ApplicationLoader.isBetaBuild()) {
             return;
         }

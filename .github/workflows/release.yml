@@ -1,0 +1,36 @@
+name: Release draft
+
+# Makes a draft of a release out of a finished build. Nobody sees a draft until it is published by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Number of the finished build (the last part of its address)
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN: ${{ inputs.run }}
+      REPO: ${{ github.repository }}
+      CERTIFICATE: d913ddbfac91a6d64e78d0670501d7840341e8b8c1a8d369a9a67b09ebdb551b
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: docs/releases
+      - run: |
+          gh run download "$RUN" -R "$REPO" -n Zengram-android -D apk
+          cp "$(find apk -name '*.apk' | head -1)" Zengram-android.apk
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$TOOLS/apksigner" verify --print-certs Zengram-android.apk | grep -q "SHA-256 digest: $CERTIFICATE" || { echo "::error::Not signed with the key of Zengram"; exit 1; }
+          VERSION=$("$TOOLS/aapt" dump badging Zengram-android.apk | sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p")
+          COMMIT=$(gh api "repos/$REPO/actions/runs/$RUN" --jq .head_sha)
+          sha256sum Zengram-android.apk
+          gh release create "v$VERSION" Zengram-android.apk -R "$REPO" --draft --target "$COMMIT" --title "Zengram $VERSION" --notes-file "docs/releases/$VERSION.md"
