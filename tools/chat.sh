@@ -51,7 +51,7 @@ said
 shot number
 adb shell input keyevent ENTER; sleep 4
 said
-tap '^(yes|continue|done|ok)$'; sleep 10
+tap '^yes$'; sleep 10
 shot code
 said
 adb shell input text $DC$DC$DC$DC$DC; sleep 10
