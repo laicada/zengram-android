@@ -479,6 +479,9 @@ public class SeekBarWaveform {
         final float strokeWidth = AndroidUtilities.dpf2(2);
         final int y = (height - dp(14)) / 2;
         h *= waveScaling;
+        if (org.telegram.zengram.ZRainShapes.addStreak(path, x, y + dp(7), h)) {
+            return;
+        }
         AndroidUtilities.rectTmp.set(
             x + AndroidUtilities.dpf2(1) - strokeWidth / 2f,
             y + dp(7) + (-h - strokeWidth / 2f),

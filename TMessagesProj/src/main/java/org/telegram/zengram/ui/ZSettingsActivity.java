@@ -50,6 +50,7 @@ public class ZSettingsActivity extends UniversalFragment {
     private static final int RUNES = 40;
     private static final int OTHER_THEMES = 50;
     private static final int THEMES = 51;
+    private static final int RAIN = 60;
 
     private boolean checking;
 
@@ -103,6 +104,9 @@ public class ZSettingsActivity extends UniversalFragment {
         for (int i = 0; i < ZThemes.NAMES.length; i++) {
             items.add(UItem.asRadio(THEMES + i, ZThemes.title(ZThemes.NAMES[i])).setChecked(ZThemes.isCurrent(ZThemes.NAMES[i])));
         }
+        if (ZThemes.isCurrent(ZThemes.RAIN)) {
+            items.add(UItem.asButton(RAIN, ZText.get("Rain settings", "Настроить дождь")));
+        }
         items.add(UItem.asButton(OTHER_THEMES, ZText.get("Telegram's themes", "Темы Telegram")));
         items.add(UItem.asShadow(null));
 
@@ -149,6 +153,7 @@ public class ZSettingsActivity extends UniversalFragment {
             case RUNES: toggle(ZSettings.RUNES); break;
             case CLEAR_HISTORY: askClear(); return;
             case HIDDEN_CHATS: presentFragment(new ZHiddenChatsActivity()); return;
+            case RAIN: presentFragment(new ZRainActivity()); return;
             case CLEAN: presentFragment(new ZCleanActivity()); return;
             case TRANSLATION: presentFragment(new LanguageSelectActivity()); return;
             case VOICE: presentFragment(new SpeechSettingsActivity()); return;

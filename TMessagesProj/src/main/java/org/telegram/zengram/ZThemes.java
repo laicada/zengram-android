@@ -8,20 +8,21 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.EmojiThemes;
 import org.telegram.ui.ActionBar.Theme;
 
-/** Zengram's own themes: the black one, which a new install starts with, and ZEN. Colors: tools/zengram_themes.py. */
+/** Zengram's own themes: the black one, which a new install starts with, ZEN and the rain. Colors: tools/zengram_themes.py. */
 public final class ZThemes {
 
     public static final String BLACK = "Zengram Black";
     public static final String ZEN = "ZEN";
     public static final String OBSIDIAN = "ZEN Obsidian";
     public static final String DEPTH = "ZEN Depth";
+    public static final String RAIN = "Zengram Rain";
 
-    public static final String[] NAMES = {BLACK, ZEN, OBSIDIAN, DEPTH};
+    public static final String[] NAMES = {BLACK, ZEN, OBSIDIAN, DEPTH, RAIN};
 
     private ZThemes() {}
 
     public static boolean isZengram(String name) {
-        return BLACK.equals(name) || ZEN.equals(name) || OBSIDIAN.equals(name) || DEPTH.equals(name);
+        return BLACK.equals(name) || ZEN.equals(name) || OBSIDIAN.equals(name) || DEPTH.equals(name) || RAIN.equals(name);
     }
 
     public static String title(String name) {
@@ -29,6 +30,7 @@ public final class ZThemes {
             case BLACK: return ZText.get("Black", "Чёрная");
             case OBSIDIAN: return ZText.get("ZEN: Obsidian", "ZEN: Обсидиан");
             case DEPTH: return ZText.get("ZEN: Depth", "ZEN: Глубина");
+            case RAIN: return ZText.get("Rain", "Дождь");
             default: return "ZEN";
         }
     }

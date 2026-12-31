@@ -847,6 +847,7 @@ public class ChatActivity extends BaseFragment implements
     private int editingMessageObjectReqId;
     public MessageObject editingMessageObject;
     private boolean paused = true;
+    private org.telegram.zengram.ZRainView rainView;
     private boolean pausedOnLastMessage;
     private boolean wasPaused;
     boolean firstOpen = true;
@@ -7168,6 +7169,12 @@ public class ChatActivity extends BaseFragment implements
         });
         glassEngine.addScrolledView(chatListView);
 
+        rainView = new org.telegram.zengram.ZRainView(context, currentAccount, dialog_id, chatListView, () -> {
+            final CharSequence text = chatActivityEnterView == null ? null : chatActivityEnterView.getFieldText();
+            return text == null ? 0 : text.length();
+        });
+        rainView.setActive(!paused);
+        contentView.addView(rainView, contentView.getIndexAboveBackground(), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         contentView.addView(chatListView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         chatActivityFadeView = new ChatActivityFadeView(context);
@@ -19894,7 +19901,7 @@ public class ChatActivity extends BaseFragment implements
         }
 
         private boolean isFullSizeIgnoreInsetsChild(View child) {
-            return child != null && (child == backgroundView
+            return child != null && (child == backgroundView || child == rainView
                 || child == blurredView || child == searchViewPager
                 || child == fireworksOverlay || child == chatActivityFadeView
                 || child == messagesSearchListContainer
@@ -27203,6 +27210,9 @@ public class ChatActivity extends BaseFragment implements
     }
     private void processNewMessages(ArrayList<MessageObject> arr, final boolean animatedFromBottom) {
         FileLog.d("processNewMessages " + arr.size() + " messages");
+        if (rainView != null) {
+            rainView.onMessages(arr);
+        }
         layOutWidgetsForSideMenu(arr);
 
         final boolean isBot = UserObject.isBot(currentUser);
@@ -31843,6 +31853,9 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        if (rainView != null) {
+            rainView.setActive(true);
+        }
         checkShowBlur(false);
         activityResumeTime = System.currentTimeMillis();
         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
@@ -32074,6 +32087,9 @@ public class ChatActivity extends BaseFragment implements
         if (channelMembershipMenu != null) channelMembershipMenu.dismissImmediately();
         org.telegram.messenger.FeedReports.pendingLink.left(); // a link cancelled here sends nothing later
         super.onPause();
+        if (rainView != null) {
+            rainView.setActive(false);
+        }
         scrolling = false;
         if (scrimPopupWindow != null) {
             scrimPopupWindow.setPauseNotifications(false);
@@ -48712,6 +48728,9 @@ public class ChatActivity extends BaseFragment implements
         final boolean visible = animatorSearchResultAsListVisibility.getFloatValue() < 1
             || searchViewPager != null && searchViewPager.getPositionAnimated() > 0;
         contentView.backgroundView.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
+        if (rainView != null) {
+            rainView.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
+        }
     }
 
     /**
@@ -49371,6 +49390,9 @@ public class ChatActivity extends BaseFragment implements
         if (contentView.backgroundView != null) {
             clipBoundsTmp.set(0, topClip, contentView.getMeasuredWidth(), contentView.getMeasuredHeight() - bottomClip);
             contentView.backgroundView.setClipBounds(clipBoundsTmp);
+            if (rainView != null) {
+                rainView.setClipBounds(clipBoundsTmp);
+            }
         }
         if (chatListView != null) {
             clipBoundsTmp.set(0, topClip, contentView.getMeasuredWidth(), contentView.getMeasuredHeight() - bottomClip);

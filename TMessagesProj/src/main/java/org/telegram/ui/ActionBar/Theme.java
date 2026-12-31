@@ -3806,6 +3806,7 @@ public class Theme {
         addZengramTheme(ZThemes.ZEN, "zen.attheme", 0xff121313, 0xff2a2c2f, 0xff6b7da8, 6);
         addZengramTheme(ZThemes.OBSIDIAN, "zen_obsidian.attheme", 0xff0b0c0c, 0xff222424, 0xff828898, 7);
         addZengramTheme(ZThemes.DEPTH, "zen_depth.attheme", 0xff0d1420, 0xff203250, 0xff548fa8, 8);
+        addZengramTheme(ZThemes.RAIN, "zengram_rain.attheme", 0xff0b0d0f, 0xff1a1d20, 0xff5b626b, 9);
         currentNightTheme = themesDict.get(ZThemes.BLACK);
 
         String themesString = themeConfig.getString("themes2", null);

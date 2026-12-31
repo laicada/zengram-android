@@ -4,7 +4,7 @@
     python3 tools/zengram_themes.py          writes the themes
     python3 tools/zengram_themes.py --check  only measures the contrast
 
-The colors are the ones of Zengram for desktop: `zengram-black` and the three ZEN themes. A key that
+The colors are the ones of Zengram for desktop: `zengram-black`, `zengram-rain` and the three ZEN themes. A key that
 isn't listed below gets its color from the night theme: dark greys become surfaces, middle greys
 become secondary text, blues become the accent, other colors (red, green, userpics) stay as they are.
 """
@@ -37,6 +37,11 @@ THEMES = {
         fill='548fa8', button='427a92', msg_in='141d2d', msg_out='2d456e', sel_in='417a92', sel_out='417a92',
         date_in='7a8698', date_out='92c8e0', link_in='8bdbfd', link_out='99e0ff', icon_out='8fddff',
         unread='548fa8', unread_text='ffffff', muted='203250', service='d5131d2f'),
+    'zengram_rain': dict(
+        bg='0b0d0f', over='16191c', panel='131619', line='1b1e22', text='e6e9ed', sub='959ba3', acc='cdd4dd',
+        fill='5b626b', button='4b525b', msg_in='1a1d20', msg_out='2d3136', sel_in='505b68', sel_out='505b68',
+        date_in='8b9096', date_out='b5c0cc', link_in='b8c3cf', link_out='b5c0cd', icon_out='b5c0cd',
+        unread='cdd4dd', unread_text='0b0d0f', muted='737b85', service='d50f1113'),
 }
 
 # What each key is made of. The part after ":" is the alpha, by default the one of the night theme.

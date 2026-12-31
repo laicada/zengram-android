@@ -121,6 +121,10 @@ public class TypingDotsDrawable extends StatusDrawable {
             paint = currentPaint;
         }
 
+        if (org.telegram.zengram.ZRainShapes.drawTyping(canvas, x, y, paint)) {
+            checkUpdate();
+            return;
+        }
         canvas.drawCircle(x + AndroidUtilities.dp(3), y, scales[0] * AndroidUtilities.density, paint);
         canvas.drawCircle(x + AndroidUtilities.dp(9), y, scales[1] * AndroidUtilities.density, paint);
         canvas.drawCircle(x + AndroidUtilities.dp(15), y, scales[2] * AndroidUtilities.density, paint);
