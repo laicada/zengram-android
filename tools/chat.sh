@@ -33,6 +33,9 @@ xml.ElementTree(root).write('prefs.xml', encoding='utf-8', xml_declaration=True)
 PY
     adb push prefs.xml /data/local/tmp/prefs.xml > /dev/null
     adb shell "cat /data/local/tmp/prefs.xml > $DATA/shared_prefs/$1.xml; chown \$(stat -c %u:%g $DATA) $DATA/shared_prefs/$1.xml; restorecon $DATA/shared_prefs/$1.xml"
+    echo "SETTING $3: running before the write was over: '$(adb shell pidof $P)'"
+    adb shell am force-stop $P # it could have been started again meanwhile, with the old settings
+    adb shell "grep -c 'name=.$3' $DATA/shared_prefs/$1.xml"
 }
 chat() {
     open_app 5
@@ -55,10 +58,10 @@ def text(value):
 print(base64.b64encode(struct.pack('<IIiq', 0x938458c1, 1 | 2 | 16 | 1024, int(sys.argv[1]), 1) + text('Zen') + text('10000000000')).decode())
 PY
 )"
-adb exec-out cat $DATA/shared_prefs/userconfing.xml | head -c 1500; echo
+adb exec-out cat $DATA/shared_prefs/userconfing.xml | grep 'name=.user'
 adb shell ls -lZ $DATA/shared_prefs
 chat
-adb exec-out cat $DATA/shared_prefs/userconfing.xml | head -c 1500; echo
+adb exec-out cat $DATA/shared_prefs/userconfing.xml | grep 'name=.user'
 adb logcat -d --pid="$(adb shell pidof $P | tr -d '\r')" | grep -iE 'exception|userconf|SharedPref|at org.telegram' | head -20
 said
 shot first
