@@ -36,7 +36,7 @@ tap 'start messaging'; sleep 5
 said
 tap 'test'; sleep 3; tap 'test'; sleep 6 # off and on again: the addresses of the test servers
 shot login
-tap 'country code|^\+?[0-9]{1,3}$'; sleep 1
+tap '^[0-9]* *country code$'; sleep 1; adb shell input keyevent KEYCODE_MOVE_END
 for i in 1 2 3 4; do adb shell input keyevent DEL; done
 adb shell input text 999; sleep 2
 adb shell input text $NUMBER; sleep 2

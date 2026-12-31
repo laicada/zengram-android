@@ -25,7 +25,7 @@ tap() { # taps the element whose text or description matches
     python3 - "$1" <<'PY'
 import re, subprocess, sys
 for node in re.findall(r'<node [^>]*>', open('ui.xml', encoding='utf-8', errors='replace').read()):
-    said = ' '.join(re.findall(r'(?:text|content-desc)="([^"]*)"', node))
+    said = ' '.join(re.findall(r'(?:text|content-desc)="([^"]*)"', node)).strip()
     if re.search(sys.argv[1], said, re.I):
         a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node).groups())
         subprocess.run(['adb', 'shell', 'input', 'tap', str((a + c) // 2), str((b + d) // 2)])
