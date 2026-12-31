@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs on GitHub (smoke.yml, check = chat): shows Zengram's themes in a chat. There is no real account: a made-up user
-# is written into the settings of the app and the network is off, so nothing is sent anywhere.
+# is written into the settings of the app after the network is turned off, so nothing is sent anywhere.
 . tools/phone.sh
 DATA=/data/data/$P
 ID=777123
@@ -46,9 +46,11 @@ adb root; sleep 3; adb wait-for-device
 adb shell settings put global hide_error_dialogs 1
 adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher
 adb install -g app.apk || exit 1
-adb shell svc wifi disable; adb shell svc data disable
 adb logcat -c
-open_app 12
+open_app 10
+tap 'start messaging'; sleep 20 # the app drops a user when it has no key of the server yet
+adb shell svc wifi disable; adb shell svc data disable
+adb shell cmd connectivity airplane-mode enable
 setting userconfing string user "$(python3 - $ID <<'PY'
 import base64, struct, sys
 def text(value):
