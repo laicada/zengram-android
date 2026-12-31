@@ -11,6 +11,14 @@ said() {
     adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     echo "SCREEN $(adb exec-out cat /sdcard/ui.xml | grep -oE '(text|content-desc)="[^"]+"' | sort -u | tr '\n' ' ' | cut -c1-900)"
 }
+until_said() { # words, seconds
+    for ((n = 0; n < $2; n += 4)); do
+        adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+        adb exec-out cat /sdcard/ui.xml | grep -qiE "$1" && return
+        sleep 3
+    done
+    echo "NEVER SAID $1"
+}
 kill_app() { adb shell am force-stop $P; sleep 2; }
 
 adb root; sleep 3; adb wait-for-device
@@ -49,20 +57,25 @@ for ((i = 0; i < EXTRA; i++)); do adb shell input keyevent DEL; done
 adb shell input text ${NUMBER#66}; sleep 2
 said
 shot number
-adb shell input keyevent ENTER; sleep 4
+adb shell input keyevent ENTER
+until_said '"yes"|enter code' 60
+tap '^yes$'
+until_said 'enter code' 90
 said
-tap '^yes$'; sleep 10
 shot code
+adb shell input text $DC$DC$DC$DC$DC
+until_said 'first name|"settings"|"chats"' 60
 said
-adb shell input text $DC$DC$DC$DC$DC; sleep 10
 shot name
-said
-if grep -qiE 'first name' ui.xml || adb exec-out cat /sdcard/ui.xml | grep -qi 'first name'; then
+if adb exec-out cat /sdcard/ui.xml | grep -qi 'first name'; then
     tap 'first name'; sleep 1
     adb shell input text Rain; sleep 1
     adb shell input keyevent ENTER; sleep 1; adb shell input keyevent ENTER; sleep 4
+    said
     tap '^(done|next)$'; sleep 4
-    tap '^(accept|ok)$'; sleep 8
+    said
+    tap '^(accept|agree.*|ok)$'
+    until_said '"settings"|"chats"' 60
 fi
 shot inside
 said
@@ -98,7 +111,7 @@ PY
     shot "$2"
 }
 theme 'ZEN' zen
-adb pull $DATA/shared_prefs/zengram.xml zengram.xml > /dev/null
+adb pull $DATA/shared_prefs/zengram.xml zengram.xml > /dev/null 2>&1 || echo '<map />' > zengram.xml
 adb shell am force-stop $P
 sed 's#</map>#<int name="zen_background" value="1" /></map>#; s#<map />#<map><int name="zen_background" value="1" /></map>#' zengram.xml > waves.xml
 adb push waves.xml /data/local/tmp/waves.xml > /dev/null
