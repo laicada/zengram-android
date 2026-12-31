@@ -38,8 +38,16 @@ tap 'test'; sleep 3; tap 'test'; sleep 6 # off and on again: the addresses of th
 shot login
 tap '^[0-9]* *country code$'; sleep 1; adb shell input keyevent KEYCODE_MOVE_END
 for i in 1 2 3 4; do adb shell input keyevent DEL; done
-adb shell input text 999; sleep 2
-adb shell input text $NUMBER; sleep 2
+# No country has this code, so the page leaves one digit in the first field and moves the others to the second one,
+# before the digits of the example that stays there.
+adb shell input text 99966; sleep 2
+adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+EXTRA=$(adb exec-out cat /sdcard/ui.xml | python3 -c "import re,sys; f=[re.sub(r'\D','',t) for t in re.findall(r'text=\"(9966[0-9 ]*)\"', sys.stdin.read())]; print(len(f[0]) - 4 if f else 0)")
+echo "EXTRA digits: $EXTRA"
+adb shell input keyevent KEYCODE_MOVE_END
+for ((i = 0; i < EXTRA; i++)); do adb shell input keyevent DEL; done
+adb shell input text ${NUMBER#66}; sleep 2
+said
 shot number
 adb shell input keyevent ENTER; sleep 4
 said
