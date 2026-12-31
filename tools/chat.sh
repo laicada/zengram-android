@@ -12,6 +12,8 @@ said() {
 }
 setting() { # file, type, name, value: written while the app is stopped
     adb shell am force-stop $P; sleep 1
+    # a copy left by an unfinished write would replace the new file
+    adb shell "[ -f $DATA/shared_prefs/$1.xml.bak ] && mv $DATA/shared_prefs/$1.xml.bak $DATA/shared_prefs/$1.xml"
     adb exec-out cat "$DATA/shared_prefs/$1.xml" > prefs.xml 2> /dev/null
     python3 - "$2" "$3" "$4" <<'PY'
 import sys, xml.etree.ElementTree as xml
@@ -53,7 +55,11 @@ def text(value):
 print(base64.b64encode(struct.pack('<IIiq', 0x938458c1, 1 | 2 | 16 | 1024, int(sys.argv[1]), 1) + text('Zen') + text('10000000000')).decode())
 PY
 )"
+adb exec-out cat $DATA/shared_prefs/userconfing.xml | head -c 1500; echo
+adb shell ls -lZ $DATA/shared_prefs
 chat
+adb exec-out cat $DATA/shared_prefs/userconfing.xml | head -c 1500; echo
+adb logcat -d --pid="$(adb shell pidof $P | tr -d '\r')" | grep -iE 'exception|userconf|SharedPref|at org.telegram' | head -20
 said
 shot first
 tap '^message$'; sleep 1
